@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebAR · Sistem Ekskresi Kulit — Visualisasi & Simulasi Interaktif</title>
+<meta name="theme-color" content="#060911">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#060911; --bg2:#0a1020;
+  --panel:rgba(15,22,36,.78); --panel2:rgba(21,30,48,.72);
+  --line:rgba(126,161,214,.16); --line2:rgba(126,161,214,.28);
+  --txt:#e9effc; --mut:#8ba0c0; --dim:#5f7391;
+  --cyan:#3ae0f0; --rose:#ff5c7a; --pink:#f472b6; --amber:#ffb443;
+  --violet:#a78bfa; --green:#34d399; --red:#ef4444; --blue:#5b8cff;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(255,92,122,.14), transparent 62%),
+    radial-gradient(820px 480px at 88% -4%, rgba(58,224,240,.12), transparent 60%),
+    radial-gradient(700px 500px at 50% 108%, rgba(167,139,250,.09), transparent 60%),
+    linear-gradient(180deg,#060911,#080d18 55%,#060911);
+  background-attachment:fixed;
+}
+::selection{background:rgba(58,224,240,.28)}
+.app{max-width:1560px;margin:0 auto;padding:0 22px 40px}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  background:linear-gradient(180deg,rgba(6,9,17,.94),rgba(6,9,17,.72));
+  border-bottom:1px solid var(--line);
+  margin:0 -22px 18px;padding:12px 22px 10px;
+}
+.bar-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,92,122,.22),rgba(58,224,240,.16));
+  border:1px solid rgba(255,120,150,.35);
+  box-shadow:0 0 24px rgba(255,92,122,.22), inset 0 0 18px rgba(58,224,240,.08);
+}
+.brand-mark{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eyebrow{font-size:10.5px;letter-spacing:.22em;color:var(--cyan);font-weight:700;text-transform:uppercase;opacity:.92}
+h1{font-family:"Sora",sans-serif;font-size:19px;font-weight:600;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1 .hl{background:linear-gradient(92deg,#ff8fa3,#ff5c7a 38%,#3ae0f0);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.spacer{flex:1 1 auto}
+.chip-live{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--mut);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.02);
+}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:11px;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--mut);
+  font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.01em;
+  padding:9px 15px;border-radius:11px;cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.tab:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.05)}
+.tab.on{
+  color:#04121a;border-color:transparent;
+  background:linear-gradient(135deg,#7deef9,#3ae0f0 55%,#8fd0ff);
+  box-shadow:0 6px 22px rgba(58,224,240,.28);
+}
+.tab i{font-style:normal;font-size:13px}
+
+/* ---------- generic panel ---------- */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:15px 16px;
+  box-shadow:0 18px 40px -28px #000, inset 0 1px 0 rgba(255,255,255,.045);
+}
+.panel + .panel{margin-top:12px}
+.plabel{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--mut);
+  margin-bottom:11px;
+}
+.plabel .tag{
+  font-size:9.5px;letter-spacing:.1em;color:var(--cyan);border:1px solid rgba(58,224,240,.3);
+  padding:3px 7px;border-radius:6px;background:rgba(58,224,240,.07);
+}
+
+/* ---------- layout ---------- */
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid-sim{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:14px;align-items:start}
+
+/* ---------- left column ---------- */
+.chk{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
+  border:1px solid transparent;cursor:pointer;transition:.16s;
+}
+.chk:hover{background:rgba(255,255,255,.035);border-color:var(--line)}
+.chk .bul{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 9px currentColor}
+.chk .lbl{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.chk .lbl b{font-size:12.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk .lbl small{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{
+  width:19px;height:19px;border-radius:6px;flex:none;border:1.5px solid var(--line2);
+  display:grid;place-items:center;font-size:11px;color:transparent;transition:.16s;
+}
+.chk.on .sw{background:linear-gradient(135deg,#7deef9,#3ae0f0);border-color:transparent;color:#04121a}
+.chk.off{opacity:.5}
+
+.mini{
+  border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:rgba(255,255,255,.022);
+  display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;
+}
+.mini:last-child{margin-bottom:0}
+.mini .ico{font-size:14px;line-height:1.2}
+.mini b{display:block;font-size:11.5px;font-weight:600;margin-bottom:2px}
+.mini p{font-size:10.5px;line-height:1.45;color:var(--dim)}
+.mini.warm{border-color:rgba(255,180,67,.28);background:rgba(255,180,67,.06)}
+.mini.cool{border-color:rgba(58,224,240,.24);background:rgba(58,224,240,.05)}
+
+/* ---------- stage ---------- */
+.stagewrap{
+  position:relative;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(600px 380px at 50% 42%, rgba(255,92,122,.12), transparent 68%),
+    radial-gradient(500px 320px at 20% 90%, rgba(58,224,240,.10), transparent 70%),
+    linear-gradient(180deg,#0a1020,#070b14);
+  box-shadow:0 26px 60px -30px #000, inset 0 0 0 1px rgba(255,255,255,.03);
+  min-height:520px;
+}
+#arVideo{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .6s ease;z-index:1;
+  filter:saturate(.86) brightness(.82);
+}
+.stagewrap.ar #arVideo{opacity:1}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:3;display:block;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.stagewrap.ar::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,rgba(6,9,17,.05),rgba(6,9,17,.55) 78%);
+  opacity:0;transition:.6s;
+}
+.stagewrap.ar::after{opacity:1}
+.grid-fx{
+  position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(126,161,214,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(126,161,214,.055) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:radial-gradient(circle at 50% 55%,#000 25%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 55%,#000 25%,transparent 78%);
+}
+.stagewrap.ar .grid-fx{opacity:.16}
+.stage-head{
+  position:absolute;top:12px;left:12px;right:12px;z-index:6;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none;
+}
+.stage-head > *{pointer-events:auto}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;
+  padding:6px 11px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(8,13,24,.72);color:var(--txt);backdrop-filter:blur(8px);
+}
+.pill .led{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.pill.glow{border-color:rgba(58,224,240,.45);color:#c9f7ff}
+.pill .x{cursor:pointer;opacity:.65;font-size:13px;line-height:1}
+.pill .x:hover{opacity:1}
+
+.burst{position:absolute;right:16px;bottom:74px;z-index:7;font-size:11px;
+  animation:pulseBtn 3.4s ease-in-out infinite}
+@keyframes pulseBtn{0%,100%{box-shadow:0 5px 18px rgba(255,92,122,.24)}50%{box-shadow:0 5px 26px rgba(255,92,122,.55)}}
+.legend{
+  position:absolute;left:12px;bottom:66px;z-index:6;
+  background:rgba(8,13,24,.8);border:1px solid var(--line);border-radius:12px;
+  padding:9px 11px;backdrop-filter:blur(10px);font-size:10.5px;color:var(--mut);
+  display:flex;flex-direction:column;gap:6px;
+}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{width:14px;height:2.5px;border-radius:2px;display:block}
+.legend .lbl-off{display:none}
+
+.fallback2d{position:absolute;inset:64px 6px 96px;z-index:3;display:grid;place-items:center;padding:6px}
+.fallback2d svg{width:100%;height:100%;max-height:100%}
+.fallback2d text{font-family:"Plus Jakarta Sans",sans-serif}
+.labels{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.lab{
+  position:absolute;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:600;color:#dbe8ff;white-space:nowrap;
+  padding:3px 8px;border-radius:999px;
+  background:rgba(8,13,24,.78);border:1px solid rgba(126,161,214,.34);
+  backdrop-filter:blur(6px);
+  transition:opacity .25s;
+  box-shadow:0 4px 14px -6px #000;
+}
+.lab::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+.lab.hot{color:#ffd7de;border-color:rgba(255,92,122,.5)}
+.lab.hot::before{background:var(--rose);box-shadow:0 0 7px var(--rose)}
+.labels.hide .lab{opacity:0}
+
+.ctrls{
+  position:absolute;left:12px;right:12px;bottom:12px;z-index:6;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:rgba(8,13,24,.78);border:1px solid var(--line);border-radius:13px;
+  padding:8px 10px;backdrop-filter:blur(12px);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:11.5px;font-weight:600;
+  padding:7px 12px;border-radius:9px;cursor:pointer;transition:.16s;
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--txt);
+}
+.btn:hover{background:rgba(255,255,255,.09);border-color:var(--line2)}
+.btn.primary{background:linear-gradient(135deg,#7deef9,#3ae0f0);color:#03131a;border-color:transparent;box-shadow:0 5px 18px rgba(58,224,240,.25)}
+.btn.rose{background:linear-gradient(135deg,#ff93a6,#ff5c7a);color:#1a0509;border-color:transparent;box-shadow:0 5px 18px rgba(255,92,122,.24)}
+.btn.ghost{background:transparent}
+.sld{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--mut);font-weight:600}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:4px;border-radius:3px;width:82px;
+  background:linear-gradient(90deg,rgba(58,224,240,.75),rgba(255,92,122,.65));outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:#fff;border:2px solid #3ae0f0;cursor:pointer;box-shadow:0 0 10px rgba(58,224,240,.7);
+}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #3ae0f0;cursor:pointer}
+.val{min-width:34px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+
+/* ---------- right column ---------- */
+.metric{margin-bottom:11px}
+.metric:last-child{margin-bottom:0}
+.metric .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.metric .k{font-size:10.5px;color:var(--mut);font-weight:600}
+.metric .ref{font-size:9.5px;color:var(--dim)}
+.metric .v{font-family:"Sora",sans-serif;font-size:19px;font-weight:600;letter-spacing:-.4px;display:flex;align-items:baseline;gap:4px}
+.metric .v small{font-size:10px;font-weight:600;color:var(--mut);letter-spacing:0}
+.metric .v.cyan{color:#7deef9}.metric .v.rose{color:#ff93a6}.metric .v.amber{color:#ffcf7a}.metric .v.green{color:#6ee7b7}
+.bar{height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .5s ease;background:linear-gradient(90deg,#3ae0f0,#8fd0ff)}
+.bar.rose i{background:linear-gradient(90deg,#ff5c7a,#ff93a6)}
+.bar.amber i{background:linear-gradient(90deg,#ffb443,#ffd98a)}
+.bar.green i{background:linear-gradient(90deg,#34d399,#8ef5c9)}
+
+.organ h3{font-family:"Sora",sans-serif;font-size:14.5px;font-weight:600;margin-bottom:3px}
+.organ .sub{font-size:10.5px;color:var(--dim);margin-bottom:9px}
+.blk{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:7px;background:rgba(255,255,255,.02)}
+.blk.rose{border-color:rgba(255,92,122,.28);background:rgba(255,92,122,.06)}
+.blk.cyan{border-color:rgba(58,224,240,.24);background:rgba(58,224,240,.05)}
+.blk b{display:block;font-size:10.5px;font-weight:700;margin-bottom:4px;color:#cfe0f8;letter-spacing:.02em}
+.blk p{font-size:10.5px;line-height:1.5;color:#9fb3d0}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.quick button{
+  font-family:inherit;font-size:10px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);transition:.15s;
+}
+.quick button:hover{color:var(--txt);border-color:var(--line2)}
+.quick button.on{color:#03131a;background:linear-gradient(135deg,#7deef9,#3ae0f0);border-color:transparent}
+
+/* ---------- wide views ---------- */
+.wide{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.hero-title{font-family:"Sora",sans-serif;font-size:22px;font-weight:600;letter-spacing:-.4px;margin-bottom:4px}
+.hero-sub{font-size:12px;color:var(--mut);margin-bottom:16px;line-height:1.5}
+.hero-sub b{color:#cfe0f8}
+
+/* stepper */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mech-wide{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;margin-top:12px;align-items:start}
+@media (max-width:980px){.steps{grid-template-columns:1fr}.mech-wide{grid-template-columns:1fr}}
+.step{
+  display:flex;gap:11px;padding:11px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.02);transition:.2s;
+}
+.step:hover{border-color:var(--line2);background:rgba(255,255,255,.045)}
+.step.on{border-color:rgba(255,92,122,.5);background:rgba(255,92,122,.08);box-shadow:0 0 0 1px rgba(255,92,122,.15) inset}
+.step .n{
+  width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:"Sora",sans-serif;font-size:12px;font-weight:700;
+  border:1.5px solid var(--line2);color:var(--mut);transition:.2s;
+}
+.step.on .n{background:linear-gradient(135deg,#ff93a6,#ff5c7a);color:#1a0509;border-color:transparent;box-shadow:0 0 14px rgba(255,92,122,.5)}
+.step .tx b{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.step .tx p{font-size:10.5px;color:var(--dim);line-height:1.45}
+
+.mech{
+  position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(560px 400px at 62% 20%,rgba(255,92,122,.1),transparent 65%),linear-gradient(180deg,#0a1020,#070b14);
+  padding:14px 14px 14px 20px;min-height:470px;
+  display:grid;grid-template-columns:172px minmax(0,1fr);align-items:center;gap:8px;
+}
+.mech-side{display:flex;flex-direction:column;gap:9px;padding-left:2px}
+.mnum{font-family:"Sora",sans-serif;font-size:46px;font-weight:700;line-height:1;letter-spacing:-2px;
+  background:linear-gradient(140deg,#ffb0bd,#ff5c7a);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.9}
+.mname{font-size:11.5px;font-weight:600;color:#b9cbe6;line-height:1.45;max-width:150px}
+.mdots{display:flex;gap:5px;margin-top:4px}
+.mdots i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);transition:.3s}
+.mdots i.on{background:linear-gradient(90deg,#ff93a6,#ff5c7a);box-shadow:0 0 8px rgba(255,92,122,.6)}
+@media (max-width:760px){.mech{grid-template-columns:1fr}.mech-side{flex-direction:row;align-items:center;gap:10px}.mnum{font-size:30px}.mname{max-width:none}}
+.mech svg{width:100%;height:100%;max-height:440px}
+.hl{transition:opacity .45s ease,filter .45s}
+.mech [data-g].dim{opacity:.14;filter:saturate(.2)}
+.mech [data-g].hot{filter:drop-shadow(0 0 7px rgba(255,92,122,.85))}
+
+/* physics cards */
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:stretch}
+.pcard{
+  border:1px solid var(--line);border-radius:15px;padding:14px;
+  background:linear-gradient(160deg,rgba(20,29,46,.8),rgba(12,18,30,.7));
+  display:flex;flex-direction:column;gap:9px;
+}
+.pcard h4{font-family:"Sora",sans-serif;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.pcard h4 span.e{font-size:15px}
+.pcard .form{
+  font-family:"Sora",sans-serif;font-size:15px;letter-spacing:.3px;color:#c9f7ff;
+  background:rgba(58,224,240,.07);border:1px solid rgba(58,224,240,.2);
+  border-radius:9px;padding:8px 11px;text-align:center;
+}
+.pcard p{font-size:10.8px;line-height:1.55;color:#95a9c6}
+.pcard .out{
+  margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;
+  font-size:11px;color:var(--mut);border-top:1px dashed rgba(126,161,214,.2);padding-top:8px;
+}
+.pcard .out b{font-family:"Sora",sans-serif;font-size:17px;color:#ff93a6;letter-spacing:-.3px}
+.ctl{display:flex;align-items:center;gap:9px;font-size:10.5px;color:var(--mut)}
+.ctl input[type=range]{flex:1;width:auto}
+.capviz{display:flex;align-items:flex-end;gap:10px;height:58px}
+.capviz .tube{width:16px;height:100%;border:1px solid rgba(126,161,214,.4);border-radius:2px;display:flex;align-items:flex-end;background:rgba(255,255,255,.02);overflow:hidden}
+.capviz .tube i{display:block;width:100%;height:5%;background:linear-gradient(180deg,#7deef9,rgba(58,224,240,.45));transition:height .35s ease}
+.capviz .capnote{font-size:9.5px;color:var(--dim);line-height:1.4;padding-bottom:2px}
+.tagline{font-size:9.5px;color:var(--dim);border-left:2px solid rgba(58,224,240,.4);padding-left:7px;line-height:1.5}
+
+/* anatomy */
+.anat{position:relative;border-radius:18px;border:1px solid var(--line);padding:8px;background:linear-gradient(180deg,#0b1220,#070b14);overflow:hidden}
+.anat svg{width:100%;height:auto;display:block;border-radius:12px}
+.anat [data-layer]{cursor:pointer;transition:.2s}
+.anat [data-layer]:hover{opacity:.85}
+.anat .sel{filter:drop-shadow(0 0 10px rgba(58,224,240,.55))}
+.infotab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.infotab button{
+  font-family:inherit;font-size:10.5px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);transition:.15s;
+}
+.infotab button:hover{color:var(--txt)}
+.infotab button.on{color:#03131a;background:linear-gradient(135deg,#7deef9,#3ae0f0);border-color:transparent}
+
+/* quiz */
+.qwrap{max-width:820px;margin:0 auto}
+.qbar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 18px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#3ae0f0,#ff5c7a);transition:width .45s;border-radius:3px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);font-weight:600}
+.qtext{font-family:"Sora",sans-serif;font-size:18px;font-weight:600;line-height:1.45;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.025);transition:.18s;font-size:13px;
+}
+.opt:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}
+.opt .let{
+  width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;
+  font-size:11px;font-weight:700;border:1px solid var(--line2);color:var(--mut);
+}
+.opt.pick{border-color:rgba(58,224,240,.6);background:rgba(58,224,240,.09)}
+.opt.pick .let{background:#3ae0f0;color:#03131a;border-color:transparent}
+.opt.right{border-color:rgba(52,211,153,.65);background:rgba(52,211,153,.11)}
+.opt.right .let{background:#34d399;color:#03231a;border-color:transparent}
+.opt.wrong{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1)}
+.opt.wrong .let{background:#ef4444;color:#fff;border-color:transparent}
+.fb{font-size:11.5px;line-height:1.6;color:#a9c0dd;border-left:2px solid var(--cyan);padding-left:10px;margin-top:12px}
+.fb.bad{border-color:var(--red)}
+.score{text-align:center;padding:26px 16px}
+.score .big{font-family:"Sora",sans-serif;font-size:52px;font-weight:700;letter-spacing:-2px;background:linear-gradient(135deg,#7deef9,#ff93a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.score p{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.6}
+
+/* modal */
+.mask{
+  position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:18px;
+  background:rgba(3,5,10,.78);backdrop-filter:blur(10px);
+}
+.mask.on{display:grid}
+.modal{
+  width:min(520px,100%);border-radius:18px;border:1px solid var(--line2);
+  background:linear-gradient(160deg,#111a2b,#0a101c);padding:20px;
+  box-shadow:0 40px 90px -40px #000;
+}
+.modal h3{font-family:"Sora",sans-serif;font-size:16px;margin-bottom:8px}
+.modal p{font-size:12px;line-height:1.6;color:#9fb3d0;margin-bottom:9px}
+.modal ol{margin:0 0 12px 17px;font-size:12px;line-height:1.7;color:#9fb3d0}
+.modal code{background:rgba(58,224,240,.12);color:#9eeef8;padding:1px 5px;border-radius:4px;font-size:11px}
+
+.note{
+  margin-top:14px;font-size:10.5px;color:var(--dim);line-height:1.6;
+  border-top:1px solid var(--line);padding-top:10px;
+}
+.note b{color:var(--mut)}
+.loader{
+  position:absolute;inset:0;z-index:20;display:grid;place-items:center;
+  background:#070b14;transition:opacity .5s;font-size:11px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;
+}
+.loader.gone{opacity:0;pointer-events:none}
+.spin{width:26px;height:26px;border-radius:50%;border:2px solid rgba(58,224,240,.2);border-top-color:#3ae0f0;animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* responsive */
+@media (max-width:1240px){
+  .grid-sim{grid-template-columns:1fr;}
+  .grid-sim > div:nth-child(2){order:-1}
+  .grid-sim .col-l{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stagewrap{min-height:460px}
+  .wide{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{padding:0 13px 32px}
+  .topbar{margin:0 -13px 14px;padding:10px 13px 8px}
+  h1{font-size:15px;white-space:normal}
+  .chip-live{display:none}
+  .grid-sim .col-l{grid-template-columns:1fr}
+  .stagewrap{min-height:62vh}
+  .legend{display:none}
+  .burst{bottom:118px;top:auto;right:10px;font-size:10px;padding:6px 10px}
+  .ctrls{padding:7px 8px;gap:6px}
+  .btn{font-size:10.5px;padding:6px 9px}
+  .labels .lab{font-size:9px;padding:2px 6px}
+  .hero-title{font-size:18px}
+  .qtext{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= HEADER ================= -->
+  <header class="topbar">
+    <div class="bar-top">
+      <div class="brand">
+        <div class="logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.4c3.4 3.6 6.1 6.6 6.1 10.1A6.1 6.1 0 0 1 12 18.6a6.1 6.1 0 0 1-6.1-6.1C5.9 9 8.6 6 12 2.4Z" fill="url(#lg)" stroke="#ffd2da" stroke-width="1.1"/>
+            <path d="M9 12.2c0-1.7 1.5-2.4 3-2.4s3 .7 3 2.4" stroke="#04121a" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="9.9" cy="10.1" r=".85" fill="#04121a"/>
+            <circle cx="14.1" cy="10.1" r=".85" fill="#04121a"/>
+            <defs><linearGradient id="lg" x1="6" y1="2" x2="18" y2="19"><stop stop-color="#7deef9"/><stop offset="1" stop-color="#ff5c7a"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="brand-mark">
+          <div class="eyebrow">Biologi &amp; Biofisika Terpadu</div>
+          <h1>Visualisasi &amp; Simulasi Interaktif:&nbsp;<span class="hl">Sistem Ekskresi Kulit</span></h1>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="chip-live"><span class="dot-live"></span><span>WebAR · Markerless</span></div>
+      <button class="btn ghost" id="btnGuide">Panduan AR</button>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-view="sim"><i>🧬</i> AR Simulasi Utama</button>
+      <button class="tab" data-view="mech"><i>💧</i> 4 Tahap Keringat</button>
+      <button class="tab" data-view="phys"><i>⚛️</i> Pandangan Fisika</button>
+      <button class="tab" data-view="mat"><i>📋</i> Anatomi &amp; Materi</button>
+      <button class="tab" data-view="quiz"><i>🎯</i> Kuis Interaktif</button>
+    </nav>
+  </header>
+
+  <!-- ================= VIEW 1 : AR SIM ================= -->
+  <section class="view on" id="v-sim">
+    <div class="grid-sim">
+
+      <!-- left -->
+      <div class="col-l">
+        <div class="panel">
+          <div class="plabel"><span>Zat yang Dikeluarkan</span><span class="tag">Filter</span></div>
+          <div id="filters"></div>
+          <div class="note" style="margin-top:9px;border:none;padding-top:2px">
+            Matikan salah satu zat untuk melihat komposisi keringat di model 3D.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="plabel"><span>Jalur Ekskresi Lainnya</span></div>
+          <div class="mini warm">
+            <span class="ico">💧</span>
+            <div><b>Ginjal — Urine</b><p>Menyaring darah, membuang urea &amp; kelebihan garam dalam jumlah besar.</p></div>
+          </div>
+          <div class="mini cool">
+            <span class="ico">🫁</span>
+            <div><b>Paru-paru — CO₂ &amp; Uap Air</b><p>Sisa respirasi sel dikeluarkan saat ekspirasi.</p></div>
+          </div>
+          <div class="mini">
+            <span class="ico">🟢</span>
+            <div><b>Hati — Empedu</b><p>Menguraikan sel darah merah tua, dibuang bersama feses.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- stage -->
+      <div>
+        <div class="stagewrap" id="stagewrap">
+          <video id="arVideo" playsinline muted autoplay></video>
+          <div class="grid-fx"></div>
+          <canvas id="scene"></canvas>
+          <div class="labels" id="labels"></div>
+
+          <div class="stage-head">
+            <div class="pill glow"><span class="led"></span><span id="modeLabel">MODE STUDIO — 3D Interaktif</span></div>
+            <div class="pill" id="hintPill">Geser untuk memutar · Cubit / scroll untuk zoom</div>
+          </div>
+
+          <div class="legend" id="legend">
+            <div><i style="background:#ff5c7a"></i><span>Aliran keringat</span></div>
+            <div><i style="background:#ef4444"></i><span>Arteri (darah kotor)</span></div>
+            <div><i style="background:#5b8cff"></i><span>Vena (darah bersih)</span></div>
+          </div>
+
+          <button class="btn rose burst" id="btnSweat">💦 Berkeringat</button>
+
+          <div class="ctrls">
+            <button class="btn primary" id="btnAR">📷 Aktifkan Kamera</button>
+            <button class="btn" id="btnPlay">⏸ Pause</button>
+            <button class="btn" id="btnReset">🔄 Reset</button>
+            <div class="sld"><span>Suhu</span><input type="range" id="sAmb" min="18" max="40" value="30"><span class="val" id="vAmb">30°</span></div>
+            <div class="sld"><span>Kelembapan</span><input type="range" id="sHum" min="20" max="95" value="60"><span class="val" id="vHum">60%</span></div>
+          </div>
+
+          <div class="loader" id="loader"><div><div class="spin"></div>Menyiapkan model 3D…</div></div>
+        </div>
+      </div>
+
+      <!-- right -->
+      <div>
+        <div class="panel">
+          <div class="plabel"><span>HUD Metrik Fisiologis</span><span class="tag" id="hudState">Live</span></div>
+
+          <div class="metric">
+            <div class="row"><span class="k">Suhu Tubuh Inti</span><span class="ref">Normal 36,5–37,5 °C</span></div>
+            <div class="v amber"><span id="mTemp">36.8</span><small>°C</small></div>
+            <div class="bar amber" style="margin-top:5px"><i id="bTemp" style="width:48%"></i></div>
+          </div>
+
+          <div class="metric">
+            <div class="row"><span class="k">Laju Produksi Keringat</span><span class="ref" id="mRateRef">mL/jam</span></div>
+            <div class="v cyan"><span id="mRate">0.0</span><small>mL/jam</small></div>
+            <div class="bar" style="margin-top:5px"><i id="bRate" style="width:20%"></i></div>
+          </div>
+
+          <div class="metric">
+            <div class="row"><span class="k">Volume Keringat Terkumpul</span><span class="ref">Maks tampung 800 mL</span></div>
+            <div class="v rose"><span id="mVol">0</span><small>mL</small></div>
+            <div class="bar rose" style="margin-top:5px"><i id="bVol" style="width:0%"></i></div>
+          </div>
+
+          <div class="metric">
+            <div class="row"><span class="k">Kalor Terbuang (Evaporasi)</span><span class="ref">Q = m · L</span></div>
+            <div class="v green"><span id="mHeat">0.0</span><small>kJ</small></div>
+            <div class="bar green" style="margin-top:5px"><i id="bHeat" style="width:0%"></i></div>
+          </div>
+
+          <div class="metric">
+            <div class="row"><span class="k">Status Hidrasi</span><span class="ref" id="mHydRef">Optimal</span></div>
+            <div class="v green" style="font-size:13px" id="mHyd">Terhidrasi baik</div>
+          </div>
+        </div>
+
+        <div class="panel organ">
+          <div class="plabel"><span>Inspeksi Bagian</span><span class="tag" id="organIdx">01</span></div>
+          <h3 id="oName">Kelenjar Keringat</h3>
+          <div class="sub" id="oSub">Glandula sudorifera · dermis</div>
+          <div class="blk cyan"><b>⚙️ Fungsi Fisiologis</b><p id="oFn"></p></div>
+          <div class="blk rose"><b>⚛️ Kaitan Fisika</b><p id="oPhys"></p></div>
+          <div class="quick" id="quick"></div>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="max-width:none">
+      <b>Catatan AR:</b> mode kamera memerlukan izin akses kamera dan koneksi aman (HTTPS). Model 3D ditampilkan secara <i>markerless</i> — tanpa kartu penanda — sehingga dapat diletakkan di atas meja atau telapak tangan.
+    </div>
+  </section>
+
+  <!-- ================= VIEW 2 : MEKANISME ================= -->
+  <section class="view" id="v-mech">
+    <div class="panel" style="padding:16px 18px">
+      <div class="hero-title">Empat Tahap Pengeluaran Keringat</div>
+      <div class="hero-sub">Rangsangan panas → penyerapan di kelenjar → aliran melalui saluran → pengeluaran lewat pori-pori. Klik tiap tahap untuk menyorot bagian yang bekerja.</div>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <div class="mech-wide">
+      <div class="mech" id="mechStage">
+        <div class="mech-side">
+          <span class="mnum" id="mechNum">01</span>
+          <span class="mname" id="mechName">Rangsangan Hipotalamus</span>
+          <div class="mdots" id="mechDots"></div>
+        </div>
+        <svg viewBox="0 0 420 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5b78c" stop-opacity=".35"/><stop offset="1" stop-color="#f5b78c" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8506b" stop-opacity=".34"/><stop offset="1" stop-color="#e8506b" stop-opacity=".14"/></linearGradient>
+            <linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0b429" stop-opacity=".22"/><stop offset="1" stop-color="#f0b429" stop-opacity=".06"/></linearGradient>
+            <radialGradient id="sun"><stop stop-color="#ffd166" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+          </defs>
+
+          <!-- pengatur suhu -->
+          <g data-g="1" class="hl">
+            <circle cx="330" cy="58" r="34" fill="url(#sun)"/>
+            <circle cx="330" cy="58" r="13" stroke="#ffb443" stroke-width="2"/>
+            <g stroke="#ffb443" stroke-width="1.6" stroke-linecap="round">
+              <path d="M330 32v-8M330 92v8M304 58h-8M356 58h8M312 40l-6-6M348 76l6 6M348 40l6-6M312 76l-6 6"/>
+            </g>
+            <text x="330" y="112" fill="#ffcf7a" font-size="9" text-anchor="middle" font-family="Plus Jakarta Sans">PANAS / AKTIVITAS</text>
+          </g>
+
+          <g data-g="1" class="hl">
+            <path d="M92 44c-9 0-16 7-16 15 0 5 3 9 6 12-1 3 0 6 2 8 3 3 7 4 11 3 3 4 8 6 13 6 8 0 14-6 14-14V59c0-8-6-15-14-15Z" stroke="#a78bfa" stroke-width="2" fill="rgba(167,139,250,.12)"/>
+            <path d="M96 62c4-3 9 0 9 4M96 78c5-2 9 0 9 4M104 52v38" stroke="#a78bfa" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+            <text x="96" y="112" fill="#c4b5fd" font-size="9" text-anchor="middle" font-family="Plus Jakarta Sans">HIPOTALAMUS</text>
+            <path d="M96 118v22" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <path d="M96 140l-4-6M96 140l4-6" stroke="#a78bfa" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- lapisan kulit -->
+          <rect x="30" y="168" width="360" height="42" fill="url(#sk1)" stroke="rgba(245,183,140,.4)"/>
+          <rect x="30" y="210" width="360" height="120" fill="url(#sk2)" stroke="rgba(232,80,107,.35)"/>
+          <rect x="30" y="330" width="360" height="48" fill="url(#sk3)" stroke="rgba(240,180,41,.28)"/>
+          <path d="M30 168c40-5 70 4 110-1s70 6 110 1 70 5 110 0 30 3 30 3" stroke="rgba(245,183,140,.75)" stroke-width="1.6"/>
+          <text x="40" y="192" fill="rgba(245,183,140,.85)" font-size="8.5" font-family="Plus Jakarta Sans">EPIDERMIS</text>
+          <text x="40" y="232" fill="rgba(255,150,175,.85)" font-size="8.5" font-family="Plus Jakarta Sans">DERMIS</text>
+          <text x="40" y="356" fill="rgba(240,180,41,.8)" font-size="8.5" font-family="Plus Jakarta Sans">HIPODERMIS</text>
+
+          <!-- kapiler -->
+          <g data-g="2" class="hl">
+            <path d="M34 268c50-22 84 14 132-4s76 18 118-2 68 10 102-4" stroke="#ef4444" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+            <path d="M34 292c50-22 84 14 132-4s76 18 118-2 68 10 102-4" stroke="#5b8cff" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+            <path d="M206 264c-8 14-10 22-4 32" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+            <text x="352" y="258" fill="#ff8f8f" font-size="8" text-anchor="end" font-family="Plus Jakarta Sans">KAPILER DARAH</text>
+          </g>
+
+          <!-- kelenjar -->
+          <g data-g="2" class="hl">
+            <path d="M210 296c-16 6-6 16 6 14s14 12 2 16-12 14 2 16 12 12 0 16" stroke="#ff5c7a" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="214" cy="320" r="26" stroke="rgba(255,92,122,.25)" stroke-width="1" stroke-dasharray="2 4"/>
+            <text x="252" y="330" fill="#ff9db0" font-size="8.5" font-family="Plus Jakarta Sans">KELENJAR KERINGAT</text>
+          </g>
+
+          <!-- saluran -->
+          <g data-g="3" class="hl">
+            <path d="M212 296V210c0-14-2-24-2-40" stroke="#ffb0bd" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M212 296V210c0-14-2-24-2-40" stroke="#ff5c7a" stroke-width="2.4" stroke-linecap="round" fill="none" stroke-dasharray="4 6"/>
+            <text x="228" y="238" fill="#ffb0bd" font-size="8.5" font-family="Plus Jakarta Sans">SALURAN KERINGAT</text>
+          </g>
+
+          <!-- pori + keringat -->
+          <g data-g="4" class="hl">
+            <path d="M198 170c5-6 15-6 20 0" stroke="#ffd2da" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="210" cy="170" rx="11" ry="4" fill="#2a0d14" stroke="#ff8fa3" stroke-width="1.4"/>
+            <text x="210" y="152" fill="#ffd2da" font-size="8.5" text-anchor="middle" font-family="Plus Jakarta Sans">PORI-PORI</text>
+          </g>
+
+          <g id="drops">
+            <g class="drop"><circle cx="210" cy="150" r="3.2" fill="#9eeef8"/></g>
+            <g class="drop"><circle cx="196" cy="128" r="2.6" fill="#9eeef8" opacity=".8"/></g>
+            <g class="drop"><circle cx="226" cy="120" r="2.2" fill="#9eeef8" opacity=".65"/></g>
+            <g class="drop"><circle cx="204" cy="100" r="1.8" fill="#9eeef8" opacity=".5"/></g>
+          </g>
+
+          <g stroke="#9eeef8" stroke-width="1.4" stroke-linecap="round" opacity=".8">
+            <path d="M210 92V62M210 62l-4 6M210 62l4 6"/>
+          </g>
+          <text x="210" y="44" fill="#9eeef8" font-size="8.5" text-anchor="middle" font-family="Plus Jakarta Sans">EVAPORASI → SUHU TURUN</text>
+
+          <text x="210" y="392" fill="#5f7391" font-size="8" text-anchor="middle" font-family="Plus Jakarta Sans">INTERAKTIF · PILIH TAHAP DI ATAS</text>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="plabel"><span>Penjelasan Tahap</span><span class="tag" id="mechTag">1 / 4</span></div>
+        <div class="hero-title" id="mchTitle" style="font-size:18px"></div>
+        <p style="font-size:12.5px;line-height:1.7;color:#9fb3d0" id="mchBody"></p>
+        <div class="fb" id="mchPhys" style="margin-top:12px"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn" id="mPrev">← Sebelumnya</button>
+          <button class="btn primary" id="mAuto">▶ Putar Otomatis</button>
+          <button class="btn" id="mNext">Berikutnya →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <div class="plabel"><span>Ringkasan Anatomi</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <div class="mini cool" style="margin:0"><span class="ico">🧴</span><div><b>Epidermis</b><p>Pelindung; di sini pori-pori menjadi muara saluran keringat.</p></div></div>
+        <div class="mini warm" style="margin:0"><span class="ico">🩸</span><div><b>Dermis</b><p>Rumah kelenjar keringat, folikel rambut, dan kapiler darah.</p></div></div>
+        <div class="mini" style="margin:0"><span class="ico">🟡</span><div><b>Hipodermis</b><p>Jaringan lemak; menahan panas dan bantalan tubuh.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 3 : FISIKA ================= -->
+  <section class="view" id="v-phys">
+    <div class="panel" style="padding:16px 18px;margin-bottom:12px">
+      <div class="hero-title">Pandangan Ilmu Fisika</div>
+      <div class="hero-sub">Keringat bukan hanya soal biologi. <b>Evaporasi menyerap kalor</b>, <b>kapilaritas mengangkat cairan</b>, <b>difusi &amp; osmosis memindahkan zat</b>. Ubah variabel di bawah dan lihat hasil hitung fisikanya.</div>
+    </div>
+
+    <div class="pcards">
+      <div class="pcard">
+        <h4><span class="e">🌡️</span> Kalor Laten Penguapan</h4>
+        <div class="form">Q = m · L</div>
+        <p>Air harus menyerap kalor untuk berubah dari cair ke uap. Panas itu diambil dari tubuh, sehingga kulit terasa dingin saat keringat menguap.</p>
+        <div class="ctl"><span>Massa keringat</span><input type="range" id="pMass" min="10" max="250" value="100"><span class="val" id="vMass">100 g</span></div>
+        <div class="out"><span>Kalor diserap (L = 2,26×10⁶ J/kg)</span><b><span id="oQ">226.0</span> kJ</b></div>
+        <div class="tagline">Menguapkan 100 g keringat ≈ energi untuk menurunkan suhu 1 kg tubuh hingga ~0,5 °C.</div>
+      </div>
+
+      <div class="pcard">
+        <h4><span class="e">♻️</span> Perpindahan Kalor</h4>
+        <div class="form">Konduksi · Konveksi · Radiasi</div>
+        <p><b style="color:#ffd7de">Konduksi</b> — kontak langsung dengan benda lebih dingin (kursi, air).<br>
+           <b style="color:#9eeef8">Konveksi</b> — angin / udara sejuk mengalir dan membawa panas pergi.<br>
+           <b style="color:#c4b5fd">Radiasi</b> — energi dipancarkan tanpa medium saat suhu tubuh di atas lingkungan.</p>
+        <div class="ctl"><span>Suhu lingkungan</span><input type="range" id="pEnv" min="10" max="42" value="28"><span class="val" id="vEnv">28 °C</span></div>
+        <div class="out"><span>Aliran kalor tubuh → lingkungan</span><b id="oFlow">+6,8</b></div>
+        <div class="tagline" id="flowNote">Selisih suhu menentukan arah perpindahan panas. Di atas 37 °C tubuh justru menerima kalor.</div>
+      </div>
+
+      <div class="pcard">
+        <h4><span class="e">💧</span> Kapilaritas</h4>
+        <div class="form">h = 2γ·cos θ / (ρ·g·r)</div>
+        <p>Saluran keringat sangat sempit. Adhesi cairan pada dinding dan kohesi antar molekul membuat keringat naik ke permukaan.</p>
+        <div class="ctl"><span>Jari-jari saluran</span><input type="range" id="pRad" min="1" max="10" value="2"><span class="val" id="vRad">0,10 mm</span></div>
+        <div class="capviz"><div class="tube"><i id="capFill"></i></div><span class="capnote" id="capNote">r = 0,10 mm<br>tinggi kolom</span></div>
+        <div class="out"><span>Tinggi naik cairan (γ=0,072 N/m)</span><b><span id="oH">147</span> mm</b></div>
+        <div class="tagline">Semakin sempit saluran, semakin tinggi cairan naik — makin tipis, makin besar hambatan gesek.</div>
+      </div>
+
+      <div class="pcard">
+        <h4><span class="e">🌀</span> Difusi &amp; Osmosis</h4>
+        <div class="form">tinggi → rendah</div>
+        <p>Di kapiler dermis, air, garam dan urea bergerak ke lumen kelenjar karena perbedaan konsentrasi. Berikut simulasi partikelnya.</p>
+        <canvas id="diffCanvas" width="560" height="150" style="width:100%;height:110px;border-radius:9px;background:rgba(0,0,0,.32);border:1px solid rgba(126,161,214,.16)"></canvas>
+        <div class="ctl"><span>Konsentrasi awal</span><input type="range" id="pConc" min="10" max="90" value="65"><span class="val" id="vConc">65%</span></div>
+        <div class="out"><span>Waktu menuju setimbang</span><b><span id="oT">≈ 4,2</span> s</b></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <div class="plabel"><span>Ringkasan Kaitan Fisika — Biologi</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <div class="mini cool"><span class="ico">❄️</span><div><b>Pendinginan tubuh</b><p>Q = mL → setiap gram keringat yang menguap menyerap ±2.260 J dari kulit.</p></div></div>
+        <div class="mini warm"><span class="ico">🌬️</span><div><b>Kelembapan &amp; angin</b><p>Udara lembap memperlambat evaporasi; angin mempercepatnya.</p></div></div>
+        <div class="mini"><span class="ico">🧪</span><div><b>Osmosis di kelenjar</b><p>Air mengikuti gradien zat terlarut dari kapiler menuju kelenjar.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 4 : ANATOMI ================= -->
+  <section class="view" id="v-mat">
+    <div class="wide">
+      <div>
+        <div class="panel" style="padding:10px">
+          <div class="anat" id="anat">
+            <svg viewBox="0 0 840 560" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="epi" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9d3ac" stop-opacity=".72"/><stop offset="1" stop-color="#e8a06a" stop-opacity=".4"/></linearGradient>
+                <linearGradient id="der" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0728c" stop-opacity=".5"/><stop offset="1" stop-color="#c93f5c" stop-opacity=".3"/></linearGradient>
+                <linearGradient id="hyp" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7cd6b" stop-opacity=".34"/><stop offset="1" stop-color="#d9a12e" stop-opacity=".14"/></linearGradient>
+                <clipPath id="bodyclip"><path d="M40 186C110 174 168 194 240 182S382 196 462 182 622 198 702 182 782 192 802 182V556H40Z"/></clipPath>
+                <radialGradient id="sunA"><stop stop-color="#ffd166" stop-opacity=".85"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+              </defs>
+
+              <rect x="0" y="0" width="840" height="560" fill="#080d18"/>
+
+              <!-- sun -->
+              <circle cx="752" cy="66" r="46" fill="url(#sunA)"/>
+              <circle cx="752" cy="66" r="17" stroke="#ffb443" stroke-width="2"/>
+              <g stroke="#ffb443" stroke-width="1.6" stroke-linecap="round">
+                <path d="M752 36v-9M752 96v9M722 66h-9M782 66h9M731 45l-6-6M773 87l6 6M773 45l6-6M731 87l-6 6"/>
+              </g>
+
+              <!-- body layers -->
+              <g clip-path="url(#bodyclip)">
+                <rect x="40" y="180" width="762" height="42" fill="url(#epi)" data-layer="epidermis"/>
+                <rect x="40" y="222" width="762" height="160" fill="url(#der)" data-layer="dermis"/>
+                <rect x="40" y="382" width="762" height="174" fill="url(#hyp)" data-layer="hypo"/>
+                <!-- fat cells -->
+                <g stroke="rgba(247,205,107,.42)" stroke-width="1.2" fill="rgba(247,205,107,.07)">
+                  <circle cx="110" cy="424" r="15"/><circle cx="150" cy="452" r="12"/><circle cx="192" cy="420" r="17"/>
+                  <circle cx="240" cy="458" r="13"/><circle cx="286" cy="424" r="11"/><circle cx="330" cy="462" r="15"/>
+                  <circle cx="390" cy="428" r="13"/><circle cx="432" cy="464" r="11"/><circle cx="478" cy="424" r="16"/>
+                  <circle cx="524" cy="460" r="12"/><circle cx="570" cy="430" r="14"/><circle cx="616" cy="466" r="11"/>
+                  <circle cx="664" cy="424" r="16"/><circle cx="710" cy="460" r="13"/><circle cx="756" cy="428" r="12"/>
+                  <circle cx="452" cy="492" r="10"/><circle cx="368" cy="496" r="12"/><circle cx="596" cy="496" r="11"/>
+                  <circle cx="196" cy="492" r="10"/><circle cx="700" cy="496" r="9"/>
+                </g>
+                <g stroke="rgba(255,255,255,.05)" stroke-width="1">
+                  <path d="M40 262h762M40 302h762M40 342h762"/>
+                </g>
+              </g>
+
+              <!-- surface wavy line -->
+              <path d="M40 186C110 174 168 194 240 182S382 196 462 182 622 198 702 182 782 192 802 182" stroke="rgba(247,201,163,.85)" stroke-width="2.2" fill="none"/>
+
+              <!-- blood vessels -->
+              <g data-layer="vessel">
+                <path d="M56 292c60-26 100 18 160-6s96 22 152-4 96 20 152-4 88 14 136-4" stroke="#ef4444" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/>
+                <path d="M56 324c60-26 100 18 160-6s96 22 152-4 96 20 152-4 88 14 136-4" stroke="#5b8cff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/>
+                <path d="M330 300c-12 16-14 26-6 38M478 300c14 14 16 24 8 36" stroke="#ef4444" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- hair -->
+              <g data-layer="hair">
+                <path d="M648 96c-6 40 6 64-2 104s8 60 2 92" stroke="#a8765a" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <ellipse cx="648" cy="300" rx="13" ry="17" fill="rgba(168,118,90,.5)" stroke="#c99a7c" stroke-width="1.6"/>
+                <path d="M660 300c8 10 6 22-4 30" stroke="#c99a7c" stroke-width="1.4" fill="none"/>
+              </g>
+
+              <!-- sweat gland + duct -->
+              <g data-layer="gland">
+                <path d="M300 300c-16 8-4 18 10 16s16 14 2 18-14 16 2 18 14 14 0 18" stroke="#ff5c7a" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <circle cx="306" cy="330" r="30" stroke="rgba(255,92,122,.28)" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+              </g>
+              <g data-layer="duct">
+                <path d="M304 300V252c0-26 2-40 2-58" stroke="#ff9db0" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <path d="M305 300V252c0-26 2-40 2-58" stroke="#ff3d63" stroke-width="2.6" stroke-linecap="round" fill="none" stroke-dasharray="5 7"/>
+              </g>
+              <g data-layer="pore">
+                <ellipse cx="307" cy="187" rx="12" ry="4.5" fill="#2a0d14" stroke="#ff8fa3" stroke-width="1.8"/>
+                <path d="M296 183c5-5 17-5 22 0" stroke="#ffd2da" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              </g>
+
+              <!-- sweat droplets + evaporation -->
+              <g opacity=".95">
+                <ellipse cx="307" cy="168" rx="4.6" ry="6.2" fill="#9eeef8"/>
+                <ellipse cx="298" cy="144" rx="3.2" ry="4.4" fill="#9eeef8" opacity=".78"/>
+                <ellipse cx="318" cy="130" rx="2.6" ry="3.6" fill="#9eeef8" opacity=".58"/>
+                <ellipse cx="306" cy="108" rx="2" ry="2.8" fill="#9eeef8" opacity=".4"/>
+                <g stroke="#9eeef8" stroke-width="1.5" stroke-linecap="round" opacity=".55">
+                  <path d="M262 148c-2-14 2-26 10-34M352 148c2-14-2-26-10-34"/>
+                </g>
+              </g>
+
+              <!-- labels -->
+              <g font-family="Plus Jakarta Sans" font-size="12" fill="#a9c0dd">
+                <g stroke="rgba(126,161,214,.42)" stroke-width="1" stroke-dasharray="3 4">
+                  <path d="M150 206h-18M150 352h-18M150 448h-18"/>
+                  <path d="M320 182h38"/>
+                  <path d="M318 250h52"/>
+                  <path d="M336 344h44"/>
+                  <path d="M656 108h44"/>
+                  <path d="M214 290l-52-16"/>
+                  <path d="M652 158h40"/>
+                </g>
+                <text x="72" y="210" fill="#f0c39a">Epidermis</text>
+                <text x="76" y="356" fill="#ffa6ba">Dermis</text>
+                <text x="58" y="452" fill="#f7d98a">Hipodermis</text>
+                <text x="364" y="186" fill="#ffd2da">Pori-pori</text>
+                <text x="374" y="254" fill="#ffb0bd">Saluran Keringat</text>
+                <text x="384" y="348" fill="#ff8fa3">Kelenjar Keringat</text>
+                <text x="698" y="162" fill="#d3a888">Rambut &amp; Folikel</text>
+                <text x="72" y="272" fill="#ff9b9b">Pembuluh Darah</text>
+              </g>
+
+              <text x="44" y="60" fill="#7f92b0" font-size="11" letter-spacing="2.4" font-family="Plus Jakarta Sans">POTONGAN MELINTANG KULIT</text>
+              <text x="44" y="80" fill="#46566f" font-size="10" font-family="Plus Jakarta Sans">Struktur penghasil &amp; jalur pengeluaran keringat</text>
+              <path d="M44 92h96" stroke="rgba(255,92,122,.55)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="plabel"><span>Detail Lapisan</span><span class="tag" id="layerTag">Epidermis</span></div>
+          <div class="infotab" id="layerTabs"></div>
+          <h3 style="font-family:Sora;font-size:15px;margin-bottom:4px" id="lName">Epidermis</h3>
+          <p style="font-size:11px;color:#8ba0c0;margin-bottom:10px" id="lSub">Lapisan terluar kulit</p>
+          <div class="blk cyan"><b>Struktur</b><p id="lStruct"></p></div>
+          <div class="blk rose"><b>Fungsi</b><p id="lFn"></p></div>
+          <div class="blk"><b>Kaitan Ekskresi</b><p id="lEx"></p></div>
+        </div>
+
+        <div class="panel">
+          <div class="plabel"><span>Zat yang Dikeluarkan</span></div>
+          <div class="mini cool"><span class="ico">💧</span><div><b>Air (H₂O) ±99%</b><p>Pelarut utama keringat; mengangkut panas saat menguap.</p></div></div>
+          <div class="mini"><span class="ico">🧂</span><div><b>Garam Mineral (NaCl)</b><p>Menjaga keseimbangan elektrolit dan tekanan osmotik darah.</p></div></div>
+          <div class="mini warm"><span class="ico">🧪</span><div><b>Urea (CO(NH₂)₂)</b><p>Sisa perombakan protein; jumlahnya kecil dibanding urine.</p></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="plabel"><span>Tahukah Kamu?</span></div>
+          <p style="font-size:11.5px;line-height:1.65;color:#9fb3d0">Saat berkeringat, penguapan keringat <b style="color:#9eeef8">menurunkan suhu tubuh</b>, sehingga suhu tubuh tetap stabil meskipun cuaca panas atau setelah berolahraga.</p>
+        </div>
+
+        <div class="panel">
+          <div class="plabel"><span>Tips Menjaga Kesehatan Kulit</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="mini cool" style="margin:0"><span class="ico">🥤</span><div><b>Minum cukup</b><p>2 L/hari</p></div></div>
+            <div class="mini warm" style="margin:0"><span class="ico">🧴</span><div><b>Sunscreen</b><p>SPF 30+</p></div></div>
+            <div class="mini" style="margin:0"><span class="ico">🧼</span><div><b>Jaga kebersihan</b><p>Mandi teratur</p></div></div>
+            <div class="mini" style="margin:0"><span class="ico">🛡️</span><div><b>Hindari UV</b><p>Jam 10–16</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 5 : KUIS ================= -->
+  <section class="view" id="v-quiz">
+    <div class="qwrap">
+      <div class="panel" style="padding:22px 22px 24px" id="quizPanel">
+        <div class="qhead"><span id="qNum">Pertanyaan 1 dari 8</span><span id="qScore">Skor 0</span></div>
+        <div class="qbar"><i id="qBar" style="width:12%"></i></div>
+        <div id="quizBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note" style="text-align:center;border:none">
+    Materi &amp; data merujuk pada poster <b>Sistem Ekskresi Kulit — Kelompok 6</b> (Ahmad Ukasyah · Azrissa Mutia · Riahana Astagia) serta buku teks Biologi &amp; Fisika SMA.
+  </div>
+</div>
+
+<!-- ================= GUIDE MODAL ================= -->
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3>Cara memakai mode WebAR</h3>
+    <p>Model 3D ditampilkan langsung di atas gambar kamera (<i>markerless augmented reality</i>) — tanpa perlu mencetak kartu penanda.</p>
+    <ol>
+      <li>Tekan <code>Aktifkan Kamera</code>, lalu izinkan akses kamera saat browser meminta.</li>
+      <li>Arahkan kamera ke permukaan datar (meja atau lantai) dengan cahaya cukup.</li>
+      <li>Geser satu jari untuk memutar model, cubit dua jari (atau scroll) untuk zoom.</li>
+      <li>Ketuk bagian model — kelenjar, saluran, pori — untuk membuka detail anatominya.</li>
+      <li>Tidak ada kamera? Semua fitur tetap berjalan pada <b>Mode Studio</b>.</li>
+    </ol>
+    <p style="font-size:11px;color:#5f7391">Kamera hanya dipakai di perangkat Anda dan tidak direkam atau dikirim ke mana pun.</p>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn primary" id="guideOk" style="flex:1;justify-content:center">Mengerti</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+let THREE = null;
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  tab:'sim', running:true, speed:1,
+  ambient:30, humidity:60,
+  bodyTemp:36.8, sweatTotal:0, rate:0, heat:0,
+  yaw:-0.38, pitch:0.08, zoom:1,
+  ar:false, stream:null,
+  labelsOn:true,
+  selected:'gland',
+  mechStep:0, mechAuto:false,
+  filter:{water:true, salt:true, urea:true}
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* =========================================================
+   TABS
+   ========================================================= */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  const v = t.dataset.view;
+  S.tab = v;
+  $$('.view').forEach(x => x.classList.remove('on'));
+  $('#v-' + v).classList.add('on');
+  if (v === 'sim') resize();
+  if (v === 'phys') { fitCanvas(); startDiff(); }
+  if (v === 'quiz') renderQuiz();
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+
+/* =========================================================
+   GUIDE MODAL
+   ========================================================= */
+$('#btnGuide').onclick = () => $('#mask').classList.add('on');
+$('#guideOk').onclick = () => $('#mask').classList.remove('on');
+$('#mask').addEventListener('click', e => { if (e.target.id === 'mask') $('#mask').classList.remove('on'); });
+
+/* =========================================================
+   FILTER ZAT
+   ========================================================= */
+const ZAT = [
+  {k:'water', c:'#3ae0f0', n:'Air (H₂O)', s:'±99% komposisi keringat'},
+  {k:'salt',  c:'#ffb443', n:'Garam Mineral (NaCl)', s:'Regulasi elektrolit darah'},
+  {k:'urea',  c:'#a78bfa', n:'Urea (CO(NH₂)₂)', s:'Hasil perombakan protein'}
+];
+const fWrap = $('#filters');
+ZAT.forEach(z => {
+  const d = document.createElement('div');
+  d.className = 'chk on';
+  d.innerHTML = `<span class="bul" style="background:${z.c};color:${z.c}"></span>
+    <span class="lbl"><b>${z.n}</b><small>${z.s}</small></span>
+    <span class="sw">✓</span>`;
+  d.onclick = () => {
+    S.filter[z.k] = !S.filter[z.k];
+    d.classList.toggle('on', S.filter[z.k]);
+    d.classList.toggle('off', !S.filter[z.k]);
+    applyFilter();
+  };
+  fWrap.appendChild(d);
+});
+
+function applyFilter(){
+  const on = S.filter.water || S.filter.salt || S.filter.urea;
+  // jumlah partikel keringat mengikuti komposisi
+  let w = 1;
+  if (!S.filter.water) w = 0.35;
+  if (!S.filter.salt) w += 0.15;
+  if (!S.filter.urea) w += 0.1;
+  if (!on) w = 0.05;
+  MODEL.droplets.forEach((d,i) => { d.userData.weight = w; d.visible = w > 0.1 || i < 3; });
+}
+
+/* =========================================================
+   THREE.JS SCENE
+   ========================================================= */
+const stage = $('#stagewrap');
+const canvas = $('#scene');
+let renderer, scene, camera, raycaster, MODEL = {group:null, parts:[], labels:[], droplets:[], steam:[], path:null, poreWorld:{x:0,y:1.2,z:0}};
+let glowTexture;
+
+function makeGlow(){
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(48,48,0,48,48,48);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(.3,'rgba(255,255,255,.85)');
+  g.addColorStop(.65,'rgba(255,255,255,.25)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0,0,96,96);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function initThree(){
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
+  camera.position.set(0, 2.95, 12.4);
+  camera.lookAt(0, -0.1, 0);
+
+  scene.add(new THREE.HemisphereLight(0x9fd8ff, 0x160b16, .78));
+  const d1 = new THREE.DirectionalLight(0xffffff, 1.9); d1.position.set(4,7,6); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0xff7a8f, .85); d2.position.set(-6,-2,4); scene.add(d2);
+  const p1 = new THREE.PointLight(0x3ae0f0, 55, 26); p1.position.set(-3.4, 3.2, 3.5); scene.add(p1);
+  const p2 = new THREE.PointLight(0xff5c7a, 45, 24); p2.position.set(3.2, -1.6, 3.2); scene.add(p2);
+
+  glowTexture = makeGlow();
+  buildModel();
+
+  raycaster = new THREE.Raycaster();
+  resize();
+  new ResizeObserver(resize).observe(stage);
+}
+
+/* ---------- helpers ---------- */
+function slab(w,h,d,x,y,z,color,opacity,edge,ro){
+  const g = new THREE.BoxGeometry(w,h,d);
+  const m = new THREE.MeshStandardMaterial({
+    color, transparent:true, opacity, roughness:.42, metalness:.18,
+    depthWrite:false, emissive:new THREE.Color(color), emissiveIntensity:.32
+  });
+  const mesh = new THREE.Mesh(g,m);
+  mesh.position.set(x,y,z);
+  mesh.renderOrder = ro;
+  const e = new THREE.LineSegments(
+    new THREE.EdgesGeometry(g),
+    new THREE.LineBasicMaterial({color:edge, transparent:true, opacity:.62})
+  );
+  mesh.add(e);
+  return mesh;
+}
+function tube(points, radius, color, opacity, seg){
+  const curve = new THREE.CatmullRomCurve3(points);
+  const geo = new THREE.TubeGeometry(curve, seg || 64, radius, 10, false);
+  const mat = new THREE.MeshStandardMaterial({
+    color, transparent:true, opacity, roughness:.4, metalness:.15,
+    emissive:new THREE.Color(color), emissiveIntensity:.55
+  });
+  return new THREE.Mesh(geo, mat);
+}
+function sprite(color, size){
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture, color, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  s.scale.set(size, size, 1);
+  return s;
+}
+
+/* ---------- model ---------- */
+function buildModel(){
+  const G = new THREE.Group();
+  MODEL.group = G;
+  scene.add(G);
+
+  const W = 6.8, D = 4.0;
+  G.scale.setScalar(.88);
+  const epi = slab(W, .40, D, 0, .90, 0, 0xdc9a63, .15, 0xf0b887, 4);
+  const der = slab(W, 1.60, D, 0, -.10, 0, 0xff6b8a, .26, 0xff7f9b, 3);
+  const hyp = slab(W, 1.00, D, 0, -1.40, 0, 0xffb443, .20, 0xffcf7a, 2);
+  G.add(hyp, der, epi);
+
+  epi.material.emissiveIntensity = .10;
+  der.material.emissiveIntensity = .22;
+  hyp.material.emissiveIntensity = .14;
+
+  /* separator glow lines */
+  [.70, -.90].forEach((y,i) => {
+    const sep = new THREE.Mesh(
+      new THREE.BoxGeometry(W + .04, .022, D + .04),
+      new THREE.MeshBasicMaterial({color:i ? 0xffcf7a : 0xffd2da, transparent:true, opacity:.75, blending:THREE.AdditiveBlending, depthWrite:false})
+    );
+    sep.position.y = y;
+    G.add(sep);
+  });
+
+  /* surface sheen */
+  const sheen = new THREE.Mesh(
+    new THREE.PlaneGeometry(W * .96, D * .96),
+    new THREE.MeshBasicMaterial({color:0xffd7b0, transparent:true, opacity:.05, depthWrite:false, blending:THREE.AdditiveBlending})
+  );
+  sheen.rotation.x = -Math.PI/2;
+  sheen.position.y = 1.106;
+  G.add(sheen);
+
+  /* skin pore texture on the surface */
+  const skinTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = 'rgba(255,215,176,0.06)'; x.fillRect(0,0,256,256);
+    for (let i = 0; i < 420; i++){
+      const r = Math.random()*1.5 + .5;
+      x.beginPath();
+      x.arc(Math.random()*256, Math.random()*256, r, 0, Math.PI*2);
+      x.fillStyle = 'rgba(120,60,40,' + (0.06 + Math.random()*0.14) + ')';
+      x.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2);
+    return t;
+  })();
+  const skinTop = new THREE.Mesh(
+    new THREE.PlaneGeometry(W, D),
+    new THREE.MeshBasicMaterial({map:skinTex, transparent:true, opacity:.20, depthWrite:false})
+  );
+  skinTop.rotation.x = -Math.PI/2;
+  skinTop.position.y = 1.108;
+  G.add(skinTop);
+
+  /* hologram outline */
+  const outl = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(W + .18, 3.14, D + .18)),
+    new THREE.LineBasicMaterial({color:0x3ae0f0, transparent:true, opacity:.20, blending:THREE.AdditiveBlending})
+  );
+  outl.position.y = -.40;
+  G.add(outl);
+
+  MODEL.parts.push({m:epi, k:'epidermis'}, {m:der, k:'dermis'}, {m:hyp, k:'hypo'});
+
+  /* --- kelenjar keringat (gland coil) --- */
+  const gx = -1.9, gz = .55;
+  const coil = [];
+  const turns = 3.6;
+  for (let i = 0; i <= 120; i++){
+    const t = i/120, a = t * Math.PI * 2 * turns;
+    coil.push(new THREE.Vector3(
+      gx + Math.cos(a) * .34,
+      -.80 + t * 1.02,
+      gz + Math.sin(a) * .34
+    ));
+  }
+  const gland = tube(coil, .095, 0xff5c7a, .92, 140);
+  G.add(gland);
+  MODEL.parts.push({m:gland, k:'gland'});
+
+  /* --- saluran keringat --- */
+  const ductPts = [
+    new THREE.Vector3(gx, .22, gz),
+    new THREE.Vector3(gx + .02, .45, gz + .02),
+    new THREE.Vector3(gx + .06, .70, gz + .03),
+    new THREE.Vector3(gx + .12, .95, gz + .04),
+    new THREE.Vector3(gx + .18, 1.18, gz + .05)
+  ];
+  const duct = tube(ductPts, .055, 0xffa8bb, .95, 64);
+  G.add(duct);
+  MODEL.parts.push({m:duct, k:'duct'});
+
+  /* --- pori-pori --- */
+  const pore = new THREE.Mesh(
+    new THREE.TorusGeometry(.15, .045, 10, 26),
+    new THREE.MeshStandardMaterial({color:0xffd2da, emissive:0xff7f9b, emissiveIntensity:.9, roughness:.4})
+  );
+  pore.position.set(gx + .18, 1.14, gz + .05);
+  pore.rotation.x = Math.PI/2;
+  G.add(pore);
+  MODEL.parts.push({m:pore, k:'pore'});
+  MODEL.poreWorld = {x: gx + .18, y: 1.2, z: gz + .05};
+
+  /* --- pembuluh darah --- */
+  const artery = tube([
+    new THREE.Vector3(-3.7,-.35,.4), new THREE.Vector3(-3.0,-.10,.1),
+    new THREE.Vector3(-2.45,-.42,.35), new THREE.Vector3(-1.9,-.30,.85),
+    new THREE.Vector3(-1.1,-.05,.3), new THREE.Vector3(-.2,-.45,-.1),
+    new THREE.Vector3(.8,-.15,.25), new THREE.Vector3(1.9,-.42,.1),
+    new THREE.Vector3(3.3,-.15,.35)
+  ], .095, 0xef4444, .92, 120);
+  const vein = tube([
+    new THREE.Vector3(3.4,-.75,-.5), new THREE.Vector3(2.2,-.55,-.75),
+    new THREE.Vector3(1.0,-.85,-.45), new THREE.Vector3(-.1,-.55,-.8),
+    new THREE.Vector3(-1.2,-.85,-.5), new THREE.Vector3(-2.3,-.60,-.9),
+    new THREE.Vector3(-3.2,-.95,-.6), new THREE.Vector3(-3.8,-.70,-.35)
+  ], .095, 0x5b8cff, .90, 120);
+  G.add(artery, vein);
+  MODEL.parts.push({m:artery, k:'vessel'}, {m:vein, k:'vessel'});
+
+  /* --- rambut --- */
+  const hairMat = new THREE.MeshStandardMaterial({color:0xc99a7c, roughness:.65, metalness:.1, emissive:0x54321f, emissiveIntensity:.35});
+  const hair = new THREE.Mesh(new THREE.CylinderGeometry(.028,.052,2.35,10), hairMat);
+  hair.position.set(2.1, .38, .6); hair.rotation.z = .09; hair.rotation.x = -.05;
+  const follicle = new THREE.Mesh(new THREE.SphereGeometry(.20,14,14), hairMat);
+  follicle.position.set(2.24, -.80, .62); follicle.scale.set(1,1.5,1);
+  G.add(hair, follicle);
+  MODEL.parts.push({m:hair, k:'hair'});
+
+  /* --- droplet path (gland -> pore) --- */
+  MODEL.path = new THREE.CatmullRomCurve3([...coil.slice(10), ...ductPts]);
+
+  /* --- droplets --- */
+  for (let i = 0; i < 16; i++){
+    const d = sprite(0xffc9d4, .26);
+    d.userData.t = i / 16;
+    d.userData.weight = 1;
+    G.add(d);
+    MODEL.droplets.push(d);
+  }
+
+  /* --- steam / evaporation --- */
+  for (let i = 0; i < 22; i++){
+    const s = sprite(0x9eeef8, .10 + Math.random()*.16);
+    s.position.set(gx + .18, 1.3, gz + .05);
+    s.userData.life = Math.random();
+    s.userData.vy = .5 + Math.random()*.8;
+    s.userData.vx = (Math.random()-.5)*.35;
+    s.userData.vz = (Math.random()-.5)*.35;
+    s.material.opacity = 0;
+    G.add(s);
+    MODEL.steam.push(s);
+  }
+
+  /* --- ground glow + shadow --- */
+  const shadowTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(0,0,0,.62)'); g.addColorStop(.55,'rgba(0,0,0,.24)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const sh = new THREE.Mesh(
+    new THREE.PlaneGeometry(9, 6),
+    new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, opacity:.55, depthWrite:false})
+  );
+  sh.rotation.x = -Math.PI/2;
+  sh.position.y = -2.55;
+  G.add(sh);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(3.15, 3.35, 96),
+    new THREE.MeshBasicMaterial({color:0x3ae0f0, transparent:true, opacity:.13, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  ring.rotation.x = -Math.PI/2;
+  ring.position.y = -2.54;
+  G.add(ring);
+  MODEL.ring = ring;
+
+  /* --- labels --- */
+  [
+    ['Epidermis', new THREE.Vector3(-3.4, .9, 2.3), ''],
+    ['Dermis', new THREE.Vector3(3.6, -.15, 2.5), 'hot'],
+    ['Hipodermis', new THREE.Vector3(-3.0, -1.55, 2.3), ''],
+    ['Kelenjar Keringat', new THREE.Vector3(-3.5, -.9, 1.2), 'hot'],
+    ['Pori-pori', new THREE.Vector3(-1.2, 1.6, 1.0), 'hot'],
+    ['Pembuluh Darah', new THREE.Vector3(1.4, -.9, 2.0), ''],
+    ['Rambut', new THREE.Vector3(2.8, 1.9, .8), '']
+  ].forEach(([name, pos, cls]) => {
+    const el = document.createElement('div');
+    el.className = 'lab ' + cls;
+    el.innerHTML = `<span>${name}</span>`;
+    $('#labels').appendChild(el);
+    MODEL.labels.push({el, pos});
+  });
+
+  applyFilter();
+}
+
+/* ---------- resize ---------- */
+let fitMul = 1;
+function resize(){
+  if (!renderer) return;
+  const r = stage.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  const a = w / h;
+  fitMul = Math.min(1.75, Math.max(1, 1.18 / Math.max(.4, a)));
+}
+
+/* ---------- interaction ---------- */
+let drag = false, lastPt = {x:0,y:0}, moved = 0;
+const pointers = new Map();
+
+canvas.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pointers.size === 1){
+    drag = true; moved = 0;
+    lastPt = {x:e.clientX, y:e.clientY};
+  }
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+
+  if (pointers.size === 2){
+    const arr = [...pointers.values()];
+    const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+    if (window.__pinch){
+      S.zoom = Math.min(2.3, Math.max(.55, S.zoom * (dist / window.__pinch)));
+    }
+    window.__pinch = dist;
+    moved += 99;
+    return;
+  }
+  if (drag){
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    S.yaw += dx * 0.0075;
+    S.pitch = Math.min(.62, Math.max(-.55, S.pitch + dy * 0.0055));
+    moved += Math.abs(dx) + Math.abs(dy);
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) window.__pinch = 0;
+  if (pointers.size === 0){
+    drag = false;
+    if (moved < 7) pick(e);
+  }
+});
+canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = false; window.__pinch = 0; });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  S.zoom = Math.min(2.3, Math.max(.55, S.zoom - e.deltaY * 0.0011));
+}, {passive:false});
+
+function pick(e){
+  if (!raycaster || !MODEL.group) return;
+  const r = canvas.getBoundingClientRect();
+  const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+  const ny = -((e.clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera({x:nx, y:ny}, camera);
+  const list = MODEL.parts.filter(p => p && p.m).map(p => p.m);
+  const hits = raycaster.intersectObjects(list, false);
+  if (hits.length){
+    const part = MODEL.parts.find(p => p.m === hits[0].object);
+    if (part) selectOrgan(part.k);
+  }
+}
+
+/* ---------- AR camera ---------- */
+const video = $('#arVideo');
+async function startAR(){
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-api');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} },
+      audio:false
+    });
+    S.stream = stream;
+    video.srcObject = stream;
+    await video.play();
+    S.ar = true;
+    stage.classList.add('ar');
+    $('#modeLabel').textContent = 'MODE AR — KAMERA AKTIF';
+    $('#btnAR').textContent = '⏹ Matikan Kamera';
+    $('#btnAR').classList.remove('primary');
+    $('#hintPill').textContent = 'Arahkan ke permukaan datar · ketuk model untuk detail';
+  } catch (err){
+    $('#modeLabel').textContent = 'KAMERA TIDAK TERSEDIA — MODE STUDIO';
+    $('#btnAR').textContent = '📷 Coba Lagi';
+    $('#hintPill').textContent = 'Izin kamera ditolak / tidak didukung. Model tetap bisa dijelajahi.';
+  }
+}
+function stopAR(){
+  if (S.stream){ S.stream.getTracks().forEach(t => t.stop()); S.stream = null; }
+  video.pause(); video.srcObject = null;
+  S.ar = false;
+  stage.classList.remove('ar');
+  $('#modeLabel').textContent = 'MODE STUDIO — 3D Interaktif';
+  $('#btnAR').textContent = '📷 Aktifkan Kamera';
+  $('#btnAR').classList.add('primary');
+  $('#hintPill').textContent = 'Geser untuk memutar · Cubit / scroll untuk zoom';
+}
+$('#btnAR').onclick = () => { S.ar ? stopAR() : startAR(); };
+
+$('#btnSweat').onclick = () => {
+  S.bodyTemp = Math.min(38.4, S.bodyTemp + .55);
+  S.sweatTotal = Math.min(1200, S.sweatTotal + 55);
+  S.rate = Math.min(1.8, S.rate + .35);
+  MODEL.steam.forEach((s, i) => { if (i % 3 === 0) s.userData.life = 1; });
+};
+
+$('#btnPlay').onclick = () => {
+  S.running = !S.running;
+  $('#btnPlay').textContent = S.running ? '⏸ Pause' : '▶ Lanjut';
+};
+$('#btnReset').onclick = () => {
+  S.sweatTotal = 0; S.yaw = -0.38; S.pitch = 0.08; S.zoom = 1;
+  S.bodyTemp = 36.8; S.ambient = 30; S.humidity = 60;
+  $('#sAmb').value = 30; $('#sHum').value = 60;
+  $('#vAmb').textContent = '30°'; $('#vHum').textContent = '60%';
+};
+$('#sAmb').oninput = e => { S.ambient = +e.target.value; $('#vAmb').textContent = e.target.value + '°'; };
+$('#sHum').oninput = e => { S.humidity = +e.target.value; $('#vHum').textContent = e.target.value + '%'; };
+
+/* ---------- organ data ---------- */
+const ORGANS = {
+  gland:{
+    n:'Kelenjar Keringat', s:'Glandula sudorifera · berada di dermis',
+    fn:'Kelenjar berbentuk gulungan (koil) yang menyerap air, garam NaCl, dan sedikit urea dari kapiler darah di sekitarnya, lalu mengubahnya menjadi keringat. Ada ±2–3 juta kelenjar di kulit manusia.',
+    ph:'Osmosis dan difusi memindahkan air serta zat terlarut dari kapiler (konsentrasi tinggi) ke lumen kelenjar (konsentrasi rendah).'
+  },
+  duct:{
+    n:'Saluran Keringat', s:'Duktus sudoriferus · menembus dermis → epidermis',
+    fn:'Saluran sempit berliku yang mengangkut keringat dari kelenjar menuju permukaan kulit. Di sepanjang saluran, sebagian NaCl diserap kembali sehingga keringat menjadi lebih encer.',
+    ph:'Kapilaritas: adhesi cairan pada dinding saluran + kohesi antar molekul membuat keringat naik pada pipa sempit (h = 2γcosθ/ρgr).'
+  },
+  pore:{
+    n:'Pori-pori', s:'Muara saluran keringat di epidermis',
+    fn:'Lubang kecil pada permukaan kulit tempat keringat keluar. Ukurannya membuka–menutup sesuai suhu untuk mengatur pelepasan panas.',
+    ph:'Di sini terjadi penguapan: keringat menyerap kalor laten dari kulit (Q = m·L), lalu berubah menjadi uap air.'
+  },
+  epidermis:{
+    n:'Epidermis', s:'Lapisan terluar · epitel berlapis gepeng',
+    fn:'Tersusun atas stratum korneum yang kaya keratin, berfungsi menahan kehilangan air berlebihan dan melindungi dari gesekan serta mikroba. Tempat bermuaranya pori-pori.',
+    ph:'Keratin bersifat hidrofobik — menurunkan laju penguapan air dari dalam tubuh (osmosis terhambat).'
+  },
+  dermis:{
+    n:'Dermis', s:'Lapisan tengah · jaringan ikat',
+    fn:'Mengandung kelenjar keringat, folikel rambut, pembuluh darah, saraf, dan kolagen. Di sinilah proses penyerapan dan pembentukan keringat berlangsung.',
+    ph:'Letak kapiler menentukan gradien konsentrasi untuk osmosis; kedalaman kelenjar memengaruhi jarak angkut cairan.'
+  },
+  hypo:{
+    n:'Hipodermis', s:'Lapisan bawah · jaringan lemak',
+    fn:'Tersusun dari sel lemak (adiposa) yang menjadi bantalan tubuh, cadangan energi, dan penahan panas agar suhu inti stabil.',
+    ph:'Lemak adalah isolator termal yang buruk penghantar kalor — memperlambat konduksi panas keluar tubuh.'
+  },
+  vessel:{
+    n:'Pembuluh Darah', s:'Kapiler arteri & vena di dermis',
+    fn:'Arteri membawa darah kaya zat sisa menuju kulit, vena mengembalikan darah yang telah didinginkan. Saat panas, pembuluh melebar (vasodilatasi) agar panas lebih cepat dilepas.',
+    ph:'Vasodilatasi memperbesar luas permukaan perpindahan kalor secara konveksi dan radiasi.'
+  },
+  hair:{
+    n:'Rambut & Folikel', s:'Akar rambut di dermis',
+    fn:'Folikel rambut memiliki otot penegak dan kelenjar minyak (sebacea). Rambut membantu melindungi kulit dan memperluas permukaan penguapan.',
+    ph:'Rambut memperbesar luas permukaan → mempercepat penguapan dan pelepasan kalor ke udara.'
+  }
+};
+const ORDER = ['gland','duct','pore','epidermis','dermis','hypo','vessel','hair'];
+
+function selectOrgan(k){
+  S.selected = k;
+  const o = ORGANS[k];
+  $('#oName').textContent = o.n;
+  $('#oSub').textContent = o.s;
+  $('#oFn').textContent = o.fn;
+  $('#oPhys').textContent = o.ph;
+  $('#organIdx').textContent = String(ORDER.indexOf(k) + 1).padStart(2,'0');
+  $$('#quick button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  // highlight in 3D
+  MODEL.parts.forEach(p => {
+    const on = p.k === k;
+    if (p.m.material && p.m.material.emissiveIntensity !== undefined){
+      p.m.material.emissiveIntensity = on ? 1.4 : (p.m.type === 'Mesh' && p.m.geometry.type === 'TubeGeometry' ? .55 : .32);
+    }
+  });
+}
+selectOrgan('gland');
+
+const quick = $('#quick');
+ORDER.forEach(k => {
+  const b = document.createElement('button');
+  b.textContent = ORGANS[k].n.split(' ')[0];
+  b.dataset.k = k;
+  b.onclick = () => selectOrgan(k);
+  quick.appendChild(b);
+});
+
+/* =========================================================
+   RENDER LOOP
+   ========================================================= */
+let prev = performance.now();
+let hudTick = 0;
+
+function loop(now){
+  requestAnimationFrame(loop);
+  try { tick(now); } catch (err) {
+    if (!window.__loopWarned){ window.__loopWarned = true; console.warn('render frame skipped:', err && err.message); }
+  }
+}
+
+function tick(now){
+  const dt = Math.min(.05, (now - prev) / 1000);
+  prev = now;
+  if (!renderer || S.tab !== 'sim') return;
+
+  const {group} = MODEL;
+  group.rotation.y += (S.yaw - group.rotation.y) * .14;
+  group.rotation.x += (S.pitch - group.rotation.x) * .14;
+  group.position.y = Math.sin(now * .0007) * .1 + .22;
+  MODEL.ring.material.opacity = .14 + Math.abs(Math.sin(now*.0012)) * .12;
+  MODEL.ring.rotation.z += dt * .25;
+
+  // physics-ish state
+  const run = S.running ? 1 : 0;
+  const targetRate = (0.12 + (S.ambient - 22) * 0.075 + (100 - S.humidity) * 0.012) * run * S.speed;
+  S.rate += (Math.max(0, targetRate) - S.rate) * .04;
+  S.sweatTotal = Math.min(1200, S.sweatTotal + (S.rate * 1000 / 3600) * dt * 4);
+  S.heat = (S.sweatTotal / 1000) * 0.62 * 2260; // kJ, 62% menguap
+
+  const cool = S.rate * 0.32;
+  const heatIn = (S.ambient - 26) * 0.006;
+  const tTarget = 36.6 + heatIn - cool;
+  S.bodyTemp += (tTarget - S.bodyTemp) * .012;
+  S.bodyTemp = Math.min(38.6, Math.max(35.9, S.bodyTemp));
+
+  // droplets
+  const flow = (S.rate * 0.16 + 0.02) * (S.running ? 1 : .12) * S.speed;
+  MODEL.droplets.forEach((d, i) => {
+    if (!d.visible) return;
+    d.userData.t += dt * flow * (.7 + i % 3 * .18);
+    if (d.userData.t > 1){
+      d.userData.t = 0;
+      if (i % 3 === 0) puff();
+    }
+    const p = MODEL.path && MODEL.path.getPointAt(Math.min(.999, d.userData.t));
+    if (!p) return;
+    d.position.copy(p);
+    const s = .13 + Math.sin(d.userData.t * Math.PI) * .09;
+    d.scale.set(s, s, 1);
+    d.material.opacity = .35 + Math.sin(d.userData.t * Math.PI) * .6;
+  });
+
+  // steam
+  MODEL.steam.forEach(s => {
+    s.userData.life -= dt * (0.55 + S.rate * .12);
+    if (s.userData.life <= 0){
+      s.position.set(MODEL.poreWorld.x + (Math.random()-.5)*.14, MODEL.poreWorld.y + .04, MODEL.poreWorld.z + (Math.random()-.5)*.14);
+      s.userData.life = 1;
+      s.material.opacity = 0;
+    }
+    const age = 1 - s.userData.life;
+    s.position.y += s.userData.vy * dt * .7;
+    s.position.x += s.userData.vx * dt;
+    s.position.z += s.userData.vz * dt;
+    s.material.opacity = Math.sin(age * Math.PI) * .38;
+    const sc = .07 + age * .26;
+    s.scale.set(sc, sc, 1);
+  });
+
+  // camera
+  const dist = (12.4 * fitMul) / S.zoom;
+  camera.position.set(0, 2.95 + (fitMul - 1) * .55, dist);
+  camera.lookAt(0, -.15, 0);
+
+  // labels
+  if (S.labelsOn){
+    MODEL.labels.forEach(L => {
+      const v = L.pos.clone();
+      v.applyMatrix4(group.matrixWorld);
+      v.project(camera);
+      const x = (v.x * .5 + .5) * stage.clientWidth;
+      const y = (-v.y * .5 + .5) * stage.clientHeight;
+      L.el.style.left = x + 'px';
+      L.el.style.top = y + 'px';
+      const vis = v.z < 1 && x > -40 && x < stage.clientWidth + 40 && y > -20 && y < stage.clientHeight + 20;
+      L.el.style.display = vis ? 'flex' : 'none';
+    });
+  }
+
+  renderer.render(scene, camera);
+
+  hudTick += dt;
+  if (hudTick > .12){ hudTick = 0; updateHUD(); }
+}
+
+function puff(){
+  const s = MODEL.steam.find(x => x.userData.life > .75);
+  if (s) s.userData.life = 1;
+}
+
+function updateHUD(){
+  $('#mTemp').textContent = S.bodyTemp.toFixed(1).replace('.', ',');
+  $('#bTemp').style.width = Math.min(100, Math.max(4, ((S.bodyTemp - 35.5) / 3.2) * 100)) + '%';
+  $('#mRate').textContent = Math.round(S.rate * 1000);
+  $('#bRate').style.width = Math.min(100, (S.rate / 1.6) * 100) + '%';
+  $('#mVol').textContent = Math.round(S.sweatTotal);
+  $('#bVol').style.width = Math.min(100, (S.sweatTotal / 800) * 100) + '%';
+  $('#mHeat').textContent = (S.heat / 1000).toFixed(1).replace('.', ',');
+  $('#bHeat').style.width = Math.min(100, (S.heat / 1200) * 100) + '%';
+
+  const v = S.sweatTotal;
+  const hyd = v < 250 ? ['Terhidrasi baik','Optimal','green'] : v < 600 ? ['Cukup — tambah minum','Cukup','amber'] : ['Dehidrasi ringan','Kurang','rose'];
+  $('#mHyd').textContent = hyd[0];
+  $('#mHydRef').textContent = hyd[1];
+  $('#mHyd').className = 'v ' + hyd[2];
+  $('#hudState').textContent = S.running ? 'Live' : 'Paused';
+}
+
+/* =========================================================
+   MEKANISME
+   ========================================================= */
+const MECH = [
+  {t:'Rangsangan Hipotalamus', s:'Suhu naik → hipotalamus memicu kelenjar keringat.', d:'Suhu tubuh naik karena panas lingkungan atau aktivitas fisik. Hipotalamus (pusat termoregulasi di otak) mengirim sinyal agar kelenjar keringat aktif.', p:'Suhu inti meningkat → energi kinetik molekul bertambah → tubuh perlu melepas kalor ke lingkungan. Hipotalamus menjaga titik setel ±37 °C.', g:'1'},
+  {t:'Penyerapan di Kelenjar Keringat', s:'Air, garam, dan urea diserap dari kapiler.', d:'Kelenjar keringat di dermis menyerap air, garam mineral, dan sedikit urea dari kapiler darah di sekelilingnya.', p:'Osmosis: air berpindah dari kapiler berkonsentrasi rendah zat terlarut menuju lumen kelenjar. Difusi mengangkut urea dan ion Na⁺, Cl⁻.', g:'2'},
+  {t:'Aliran Melalui Saluran Keringat', s:'Keringat naik menembus dermis menuju epidermis.', d:'Keringat mengalir naik melalui saluran sempit menembus dermis, lalu epidermis, menuju pori-pori.', p:'Kapilaritas: adhesi pada dinding saluran + kohesi antar molekul air mengangkat cairan pada pipa sempit, h = 2γcosθ/(ρgr).', g:'3'},
+  {t:'Pengeluaran Lewat Pori-pori', s:'Keringat menguap, tubuh melepas kalor.', d:'Keringat keluar ke permukaan kulit, lalu menguap. Tubuh kehilangan panas dan suhu kembali stabil.', p:'Evaporasi menyerap kalor laten L ≈ 2,26×10⁶ J/kg dari kulit (Q = m·L), sehingga suhu permukaan turun.', g:'4'}
+];
+const stepWrap = $('#steps');
+MECH.forEach((m,i) => {
+  const d = document.createElement('div');
+  d.className = 'step' + (i === 0 ? ' on' : '');
+  d.innerHTML = `<span class="n">${i+1}</span><span class="tx"><b>${m.t}</b><p>${m.s}</p></span>`;
+  d.onclick = () => setStep(i);
+  stepWrap.appendChild(d);
+});
+function setStep(i){
+  S.mechStep = (i + 4) % 4;
+  const m = MECH[S.mechStep];
+  $$('.step').forEach((s,k) => s.classList.toggle('on', k === S.mechStep));
+  $('#mechTag').textContent = (S.mechStep + 1) + ' / 4';
+  $('#mechNum').textContent = '0' + (S.mechStep + 1);
+  $('#mechName').textContent = m.t;
+  $$('#mechDots i').forEach((d,k) => d.classList.toggle('on', k <= S.mechStep));
+  $('#mchTitle').textContent = m.t;
+  $('#mchBody').textContent = m.d;
+  $('#mchPhys').textContent = '⚛️ ' + m.p;
+  $$('#mechStage [data-g]').forEach(g => {
+    const on = g.dataset.g === m.g;
+    g.classList.toggle('dim', !on);
+    g.classList.toggle('hot', on);
+  });
+}
+const md = $('#mechDots');
+for (let i = 0; i < 4; i++) md.appendChild(document.createElement('i'));
+$('#mNext').onclick = () => setStep(S.mechStep + 1);
+$('#mPrev').onclick = () => setStep(S.mechStep - 1);
+$('#mAuto').onclick = function(){
+  S.mechAuto = !S.mechAuto;
+  this.textContent = S.mechAuto ? '⏸ Hentikan' : '▶ Putar Otomatis';
+  if (S.mechAuto) tickAuto();
+};
+let autoT = null;
+function tickAuto(){
+  clearInterval(autoT);
+  if (!S.mechAuto) return;
+  autoT = setInterval(() => { if (!S.mechAuto) return clearInterval(autoT); setStep(S.mechStep + 1); }, 3200);
+}
+setStep(0);
+
+/* =========================================================
+   FISIKA
+   ========================================================= */
+// 1. kalor laten
+function calcQ(){
+  const m = +$('#pMass').value;
+  $('#vMass').textContent = m + ' g';
+  $('#oQ').textContent = ((m/1000) * 2260).toFixed(1).replace('.', ',');
+}
+$('#pMass').oninput = calcQ; calcQ();
+
+// 2. perpindahan kalor
+function calcFlow(){
+  const env = +$('#pEnv').value;
+  $('#vEnv').textContent = env + ' °C';
+  const diff = 37 - env;
+  const el = $('#oFlow');
+  if (diff > 0){
+    el.textContent = '+' + diff.toFixed(1).replace('.', ',');
+    el.style.color = '#ff93a6';
+    $('#flowNote').textContent = 'Selisih suhu positif: kalor mengalir dari tubuh ke lingkungan (konveksi + radiasi).';
+  } else if (diff < 0){
+    el.textContent = '−' + Math.abs(diff).toFixed(1).replace('.', ',');
+    el.style.color = '#5b8cff';
+    $('#flowNote').textContent = 'Lingkungan lebih panas dari tubuh: tubuh menerima kalor, keringat diproduksi lebih banyak.';
+  } else {
+    el.textContent = '0,0';
+    el.style.color = '#8ba0c0';
+    $('#flowNote').textContent = 'Suhu seimbang: tidak ada perpindahan kalor neto.';
+  }
+}
+$('#pEnv').oninput = calcFlow; calcFlow();
+
+// 3. kapilaritas
+function calcCap(){
+  const step = +$('#pRad').value;           // 1..10
+  const rmm = step * 0.05;                 // 0,05 .. 0,50 mm
+  const r = rmm / 1000;                    // meter
+  const h = (2 * 0.072) / (1000 * 9.8 * r); // meter
+  $('#vRad').textContent = rmm.toFixed(2).replace('.', ',') + ' mm';
+  $('#oH').textContent = h >= 1 ? h.toFixed(1).replace('.', ',') : Math.round(h * 1000);
+  $('#capFill').style.height = Math.min(100, Math.max(3, (h / 0.30) * 100)) + '%';
+  const note = $('#capNote');
+  if (note) note.innerHTML = 'r = ' + rmm.toFixed(2).replace('.', ',') + ' mm<br>tinggi kolom';
+}
+$('#pRad').oninput = calcCap; calcCap();
+
+// 4. difusi & osmosis
+const dc = $('#diffCanvas');
+const dctx = dc.getContext('2d');
+let parts = [], dConc = 65, W = 300, H = 110;
+
+function fitCanvas(){
+  const r = dc.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(240, Math.round(r.width));
+  H = Math.max(80, Math.round(r.height));
+  dc.width = W * dpr;
+  dc.height = H * dpr;
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  initDiff();
+}
+function initDiff(){
+  parts = [];
+  for (let i = 0; i < 80; i++){
+    const inHot = Math.random() * 100 < dConc;
+    parts.push({
+      x: inHot ? Math.random() * (W * .44) : W * .5 + Math.random() * (W * .48),
+      y: 16 + Math.random() * (H - 22),
+      vx: (Math.random() - .5) * 1.0,
+      vy: (Math.random() - .5) * 1.0,
+      c: inHot ? '#ff8fa3' : '#7deef9'
+    });
+  }
+  $('#vConc').textContent = dConc + '%';
+  $('#oT').textContent = '≈ ' + (1.2 + (100 - dConc) * 0.055).toFixed(1).replace('.', ',');
+}
+let diffRunning = false;
+function startDiff(){ if (diffRunning) return; diffRunning = true; drawDiff(); }
+function drawDiff(){
+  dctx.clearRect(0, 0, W, H);
+  const g = dctx.createLinearGradient(0, 0, W, 0);
+  g.addColorStop(0, 'rgba(255,92,122,.12)');
+  g.addColorStop(.5, 'rgba(255,92,122,.03)');
+  g.addColorStop(1, 'rgba(58,224,240,.07)');
+  dctx.fillStyle = g; dctx.fillRect(0, 0, W, H);
+
+  dctx.strokeStyle = 'rgba(126,161,214,.22)';
+  dctx.setLineDash([4, 5]);
+  dctx.beginPath(); dctx.moveTo(W / 2, 0); dctx.lineTo(W / 2, H); dctx.stroke();
+  dctx.setLineDash([]);
+
+  dctx.fillStyle = 'rgba(255,143,163,.8)';
+  dctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+  dctx.fillText('KAPILER · tinggi', 7, 12);
+  dctx.fillStyle = 'rgba(125,238,249,.8)';
+  dctx.textAlign = 'right';
+  dctx.fillText('KELENJAR · rendah', W - 7, 12);
+  dctx.textAlign = 'left';
+
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 4 || p.x > W - 4) p.vx *= -1;
+    if (p.y < 14 || p.y > H - 4) p.vy *= -1;
+    p.x = Math.max(4, Math.min(W - 4, p.x));
+    p.y = Math.max(14, Math.min(H - 4, p.y));
+    dctx.beginPath();
+    dctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+    dctx.fillStyle = p.c;
+    dctx.globalAlpha = .88;
+    dctx.fill();
+    dctx.globalAlpha = 1;
+  });
+  if (S.tab === 'phys'){ requestAnimationFrame(drawDiff); } else { diffRunning = false; }
+}
+$('#pConc').oninput = e => { dConc = +e.target.value; initDiff(); };
+if (document.readyState !== 'loading') fitCanvas();
+else window.addEventListener('load', fitCanvas);
+window.addEventListener('resize', () => { fitCanvas(); startDiff(); });
+
+/* =========================================================
+   ANATOMI
+   ========================================================= */
+const LAYERS = {
+  epidermis:{n:'Epidermis', s:'Lapisan terluar kulit · 0,05–1,5 mm',
+    st:'Epitel berlapis gepeng dengan lapisan tanduk (stratum korneum) kaya keratin. Tidak memiliki pembuluh darah; nutrisi berdifusi dari dermis.',
+    fn:'Pelindung utama dari gesekan, sinar UV, dan mikroba; menahan kehilangan air tubuh; tempat bermuaranya pori-pori keringat.',
+    ex:'Menjadi jalan keluar terakhir keringat sebelum menguap ke udara.'},
+  dermis:{n:'Dermis', s:'Lapisan tengah · ±2 mm',
+    st:'Jaringan ikat longgar dengan kolagen & elastin; berisi kelenjar keringat, folikel rambut, kapiler darah, saraf, dan kelenjar minyak.',
+    fn:'Menopang epidermis, memberi elastisitas, mengatur suhu lewat vasodilatasi/vasokonstriksi, dan menjadi pusat indra peraba.',
+    ex:'Di sini keringat diserap dari kapiler lalu dialirkan menuju pori-pori.'},
+  hypo:{n:'Hipodermis', s:'Lapisan bawah · jaringan adiposa',
+    st:'Kumpulan sel lemak (adiposit) yang terikat jaringan ikat longgar, bercampur pembuluh darah besar dan ujung saraf.',
+    fn:'Bantalan tubuh, cadangan energi, dan isolator termal agar suhu inti tetap stabil.',
+    ex:'Mengurangi kehilangan panas berlebihan sehingga keringat bekerja lebih efisien.'}
+};
+const lTabs = $('#layerTabs');
+Object.keys(LAYERS).forEach((k,i) => {
+  const b = document.createElement('button');
+  b.textContent = LAYERS[k].n;
+  if (i === 0) b.classList.add('on');
+  b.onclick = () => {
+    $$('#layerTabs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    showLayer(k);
+  };
+  lTabs.appendChild(b);
+});
+function showLayer(k){
+  const L = LAYERS[k];
+  $('#lName').textContent = L.n;
+  $('#lSub').textContent = L.s;
+  $('#lStruct').textContent = L.st;
+  $('#lFn').textContent = L.fn;
+  $('#lEx').textContent = L.ex;
+  $('#layerTag').textContent = L.n;
+  $$('#anat [data-layer]').forEach(el => el.classList.toggle('sel', el.dataset.layer === k));
+}
+$$('#anat [data-layer]').forEach(el => el.onclick = () => {
+  const k = el.dataset.layer;
+  if (LAYERS[k]){
+    showLayer(k);
+    $$('#layerTabs button').forEach(b => b.classList.toggle('on', b.textContent === LAYERS[k].n));
+  }
+});
+showLayer('epidermis');
+
+/* =========================================================
+   KUIS
+   ========================================================= */
+const QUIZ = [
+  {q:'Zat sisa yang dikeluarkan bersama keringat adalah…',
+   o:['Air, garam mineral, dan sedikit urea','Protein dan lemak','Karbohidrat dan vitamin','Oksigen dan karbon dioksida'], a:0,
+   e:'Keringat tersusun atas air (±99%), garam mineral (NaCl), sedikit urea, dan asam laktat.'},
+  {q:'Bagian otak yang mengatur pengeluaran keringat saat suhu tubuh naik adalah…',
+   o:['Serebelum','Hipotalamus','Medula oblongata','Hipofisis'], a:1,
+   e:'Hipotalamus adalah pusat termoregulasi yang menjaga suhu inti sekitar 37 °C.'},
+  {q:'Kulit terasa dingin ketika keringat menguap karena…',
+   o:['Kulit melepaskan oksigen','Keringat menyerap kalor laten dari tubuh','Darah mengalir lebih cepat','Pori-pori menyempit'], a:1,
+   e:'Penguapan memerlukan kalor laten L ≈ 2,26×10⁶ J/kg yang diambil dari kulit.'},
+  {q:'Kelenjar keringat, folikel rambut, dan kapiler darah terletak pada lapisan…',
+   o:['Epidermis','Dermis','Hipodermis','Stratum korneum'], a:1,
+   e:'Ketiganya berada di dermis; epidermis tidak memiliki pembuluh darah.'},
+  {q:'Naiknya keringat melalui saluran sempit menuju pori-pori merupakan contoh peristiwa…',
+   o:['Osmosis','Difusi','Kapilaritas','Konveksi'], a:2,
+   e:'Adhesi cairan pada dinding saluran dan kohesi antar molekul mengangkat cairan pada pipa sempit.'},
+  {q:'Perpindahan kalor melalui kontak langsung antara dua benda bersuhu berbeda disebut…',
+   o:['Konveksi','Radiasi','Konduksi','Evaporasi'], a:2,
+   e:'Konduksi butuh kontak langsung; konveksi lewat aliran zat; radiasi tanpa medium.'},
+  {q:'Zat sisa hasil perombakan protein yang juga terbawa keringat adalah…',
+   o:['Urea','Glukosa','Amilum','Kalsium karbonat'], a:0,
+   e:'Perombakan protein menghasilkan urea; sebagian besar dibuang lewat ginjal, sedikit lewat keringat.'},
+  {q:'Suhu tubuh tetap stabil saat berkeringat karena…',
+   o:['Keringat menambah panas tubuh','Penguapan keringat membuang kalor dari tubuh','Pori-pori menutup rapat','Pembuluh darah menyempit'], a:1,
+   e:'Evaporasi keringat melepaskan kalor ke lingkungan sehingga suhu tubuh terjaga.'}
+];
+let qi = 0, qscore = 0, qpicked = null, qdone = [];
+const qBody = $('#quizBody');
+
+function renderQuiz(){
+  if (qi >= QUIZ.length){ renderScore(); return; }
+  const q = QUIZ[qi];
+  qpicked = null;
+  $('#qNum').textContent = `Pertanyaan ${qi+1} dari ${QUIZ.length}`;
+  $('#qScore').textContent = `Skor ${qscore}`;
+  $('#qBar').style.width = ((qi) / QUIZ.length * 100) + '%';
+  qBody.innerHTML = `
+    <div class="qtext">${q.q}</div>
+    <div class="opts">${q.o.map((o,i) =>
+      `<div class="opt" data-i="${i}"><span class="let">${'ABCD'[i]}</span><span>${o}</span></div>`
+    ).join('')}</div>
+    <div id="fbWrap"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button class="btn primary" id="qNext" style="display:none">${qi === QUIZ.length-1 ? 'Lihat Hasil →' : 'Lanjut →'}</button>
+    </div>`;
+  qBody.querySelectorAll('.opt').forEach(el => el.onclick = () => answer(+el.dataset.i));
+}
+function answer(i){
+  if (qpicked !== null) return;
+  qpicked = i;
+  const q = QUIZ[qi];
+  const opts = qBody.querySelectorAll('.opt');
+  opts.forEach((el,k) => {
+    el.classList.remove('pick');
+    if (k === q.a) el.classList.add('right');
+    if (k === i && i !== q.a) el.classList.add('wrong');
+  });
+  if (i === q.a) qscore++;
+  $('#qScore').textContent = `Skor ${qscore}`;
+  $('#fbWrap').innerHTML = `<div class="fb ${i === q.a ? '' : 'bad'}">${i === q.a ? '✅ Tepat! ' : '❌ Belum tepat. '}${q.e}</div>`;
+  const nb = $('#qNext');
+  nb.style.display = 'inline-flex';
+  nb.onclick = () => { qi++; renderQuiz(); };
+}
+function renderScore(){
+  $('#qNum').textContent = 'Selesai';
+  $('#qScore').textContent = `Skor ${qscore}`;
+  $('#qBar').style.width = '100%';
+  const pct = Math.round(qscore / QUIZ.length * 100);
+  const msg = pct >= 85 ? 'Luar biasa! Kamu menguasai sistem ekskresi kulit.'
+    : pct >= 60 ? 'Bagus! Tinjau kembali bagian fisika dan tahap keringat.'
+    : 'Ayo ulangi materi anatomi & mekanisme keringat, lalu coba lagi.';
+  qBody.innerHTML = `
+    <div class="score">
+      <div class="big">${qscore}/${QUIZ.length}</div>
+      <p style="font-size:13px;color:#cfe0f8;margin-top:2px">${pct}% benar</p>
+      <p>${msg}</p>
+      <button class="btn primary" id="qAgain" style="margin-top:16px">🔄 Ulangi Kuis</button>
+    </div>`;
+  $('#qAgain').onclick = () => { qi = 0; qscore = 0; renderQuiz(); };
+}
+
+/* =========================================================
+   FALLBACK 2D (tanpa WebGL)
+   ========================================================= */
+function fallback2D(reason){
+  const wrap = $('#stagewrap');
+  if (wrap.querySelector('.fallback2d')) return;
+  loaderEl.classList.add('gone');
+  const cv = $('#scene'); if (cv) cv.style.display = 'none';
+  const lb = $('#labels'); if (lb) lb.style.display = 'none';
+  const hold = document.createElement('div');
+  hold.className = 'fallback2d';
+  hold.innerHTML = `
+  <svg viewBox="0 0 540 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dc9a63" stop-opacity=".55"/><stop offset="1" stop-color="#c47f4a" stop-opacity=".3"/></linearGradient>
+      <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6b8a" stop-opacity=".42"/><stop offset="1" stop-color="#c93f5c" stop-opacity=".24"/></linearGradient>
+      <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb443" stop-opacity=".3"/><stop offset="1" stop-color="#d9a12e" stop-opacity=".12"/></linearGradient>
+    </defs>
+    <rect x="50" y="126" width="440" height="34" fill="url(#f1)" stroke="rgba(240,184,135,.75)"/>
+    <rect x="50" y="160" width="440" height="126" fill="url(#f2)" stroke="rgba(255,127,155,.55)"/>
+    <rect x="50" y="286" width="440" height="76" fill="url(#f3)" stroke="rgba(255,207,122,.45)"/>
+    <path d="M50 126c55-6 92 4 140-2s88 6 140-2 92 6 140-2 20 4 20 4" stroke="rgba(245,183,140,.8)" stroke-width="1.6"/>
+    <text x="62" y="148" fill="#f0c39a" font-size="10">EPIDERMIS</text>
+    <text x="62" y="182" fill="#ffa6ba" font-size="10">DERMIS</text>
+    <text x="62" y="308" fill="#f7d98a" font-size="10">HIPODERMIS</text>
+
+    <path d="M52 226c60-24 96 16 152-4s92 20 148-4 84 14 130-4" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+    <path d="M52 254c60-24 96 16 152-4s92 20 148-4 84 14 130-4" stroke="#5b8cff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+
+    <path d="M262 242V196" stroke="#ffb0bd" stroke-width="7" stroke-linecap="round"/>
+    <path d="M262 196V162" stroke="#ffb0bd" stroke-width="7" stroke-linecap="round"/>
+    <path d="M262 246c-18 6-6 18 8 15s15 14 2 18-14 16 2 18 14 14 0 17" stroke="#ff5c7a" stroke-width="7.5" stroke-linecap="round"/>
+    <ellipse cx="262" cy="124" rx="11" ry="4" fill="#2a0d14" stroke="#ff8fa3" stroke-width="1.6"/>
+
+    <circle cx="262" cy="112" r="4" fill="#9eeef8">
+      <animate attributeName="cy" values="112;70" dur="3.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="248" cy="112" r="3" fill="#9eeef8">
+      <animate attributeName="cy" values="112;74" dur="2.6s" begin="0.9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.8;0" dur="2.6s" begin="0.9s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="276" cy="112" r="2.6" fill="#9eeef8">
+      <animate attributeName="cy" values="112;78" dur="3.6s" begin="1.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.7;0" dur="3.6s" begin="1.6s" repeatCount="indefinite"/>
+    </circle>
+
+    <text x="292" y="122" fill="#ffd2da" font-size="10">Pori-pori</text>
+    <text x="288" y="200" fill="#ffb0bd" font-size="10">Saluran keringat</text>
+    <text x="292" y="300" fill="#ff8fa3" font-size="10">Kelenjar keringat</text>
+    <text x="70" y="222" fill="#ff9b9b" font-size="10">Pembuluh darah</text>
+    <text x="262" y="384" fill="#5f7391" font-size="9" text-anchor="middle">MODE 2D · POTONGAN KULIT &amp; JALUR KERINGAT</text>
+  </svg>`;
+  wrap.insertBefore(hold, wrap.querySelector('.ctrls'));
+  $('#modeLabel').textContent = 'MODE 2D — 3D tidak tersedia';
+  $('#hintPill').textContent = reason || 'Tampilan 2D berjalan penuh; fitur lain tetap aktif';
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+const loaderEl = $('#loader');
+let threeReady = false;
+
+(async () => {
+  const urls = [
+    'https://fastly.jsdelivr.net/npm/three@0.161.0/build/three.module.js',
+    'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.161.0/three.module.min.js'
+  ];
+  for (const u of urls){
+    try { THREE = await import(u); threeReady = true; break; } catch (e) { /* coba mirror berikutnya */ }
+  }
+  if (!threeReady){
+    fallback2D('Pustaka 3D gagal dimuat — beralih ke mode 2D');
+    return;
+  }
+  try {
+    initThree();
+    requestAnimationFrame(loop);
+    setTimeout(() => loaderEl.classList.add('gone'), 500);
+  } catch (e){
+    fallback2D('Perangkat ini tidak mendukung WebGL — mode 2D aktif');
+  }
+})();
+
+window.addEventListener('resize', () => { resize(); });
+</script>
+</body>
+</html>
